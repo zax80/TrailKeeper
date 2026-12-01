@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TrailKeeper.Data;
 using TrailKeeper.Services.Core;
@@ -24,7 +25,10 @@ builder.Services
 builder.Services.AddScoped<ITrailService, TrailService>();
 builder.Services.AddScoped<ILookupService, LookupService>();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
 builder.Services.AddRazorPages();
 
 var app = builder.Build();
