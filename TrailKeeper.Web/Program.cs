@@ -27,6 +27,7 @@ builder.Services
 
 builder.Services.AddScoped<ITrailService, TrailService>();
 builder.Services.AddScoped<ILookupService, LookupService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 builder.Services.AddControllersWithViews(options =>
 {

@@ -1,11 +1,20 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TrailKeeper.Services.Core.Contracts;
 
 namespace TrailKeeper.Web.Areas.Admin.Controllers;
 
 public class DashboardController : AdminBaseController
 {
-    public IActionResult Index()
+    private readonly IDashboardService dashboardService;
+
+    public DashboardController(IDashboardService dashboardService)
     {
-        return View();
+        this.dashboardService = dashboardService;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var model = await dashboardService.GetStatisticsAsync();
+        return View(model);
     }
 }

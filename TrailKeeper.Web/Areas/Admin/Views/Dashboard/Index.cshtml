@@ -1,5 +1,43 @@
-﻿@{
+﻿@model DashboardViewModel
+@{
     ViewData["Title"] = "Admin dashboard";
 }
 
+<partial name="_AdminNav" />
+
 <h1 class="h3 mb-4">Admin dashboard</h1>
+
+<div class="row row-cols-2 row-cols-lg-4 g-4">
+    <div class="col">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body">
+                <p class="display-6 mb-0">@Model.TrailsCount</p>
+                <p class="text-muted mb-0">Trails</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body">
+                <p class="display-6 mb-0">@Model.RegionsCount</p>
+                <p class="text-muted mb-0">Regions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body">
+                <p class="display-6 mb-0">@Model.DifficultiesCount</p>
+                <p class="text-muted mb-0">Difficulties</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body">
+                <p class="display-6 mb-0">@Model.UsersCount</p>
+                <p class="text-muted mb-0">Users</p>
+            </div>
+        </div>
+    </div>
+</div>
