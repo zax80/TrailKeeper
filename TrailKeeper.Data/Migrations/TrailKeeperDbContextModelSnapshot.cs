@@ -17,7 +17,7 @@ namespace TrailKeeper.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.33")
+                .HasAnnotation("ProductVersion", "8.0.34")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -47,6 +47,22 @@ namespace TrailKeeper.Data.Migrations
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
                     b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "2d07826f-c194-45b7-9033-7e8b481f86d0",
+                            ConcurrencyStamp = "d664c9be-c185-448d-be85-1e975d48075d",
+                            Name = "Administrator",
+                            NormalizedName = "ADMINISTRATOR"
+                        },
+                        new
+                        {
+                            Id = "eb4d0ea2-0748-4606-a396-214c7700a034",
+                            ConcurrencyStamp = "b2518b67-2d3e-4b41-8ece-9cceceee7d72",
+                            Name = "User",
+                            NormalizedName = "USER"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -154,6 +170,22 @@ namespace TrailKeeper.Data.Migrations
                             SecurityStamp = "8063f825-ff20-4aab-8306-d969872cf3fa",
                             TwoFactorEnabled = false,
                             UserName = "demo@trailkeeper.com"
+                        },
+                        new
+                        {
+                            Id = "d74fc90e-cd8e-4e1d-936f-9cb3df7fda63",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "f87f62c1-fbc5-4185-a9c5-3278c6019c11",
+                            Email = "admin@trailkeeper.com",
+                            EmailConfirmed = true,
+                            LockoutEnabled = false,
+                            NormalizedEmail = "ADMIN@TRAILKEEPER.COM",
+                            NormalizedUserName = "ADMIN@TRAILKEEPER.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAEOfDN8Op8AusAm1EHqL5qf23HCs59R8RLJBPPHQXjZ7M0vhhtqv1Q0s8RnBkNF52HA==",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "3dbb9582-1bc8-4db4-a1bc-727d9f61921a",
+                            TwoFactorEnabled = false,
+                            UserName = "admin@trailkeeper.com"
                         });
                 });
 
@@ -219,6 +251,18 @@ namespace TrailKeeper.Data.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("AspNetUserRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = "d74fc90e-cd8e-4e1d-936f-9cb3df7fda63",
+                            RoleId = "2d07826f-c194-45b7-9033-7e8b481f86d0"
+                        },
+                        new
+                        {
+                            UserId = "ef12af2b-c21d-429b-8f25-01cd5d993437",
+                            RoleId = "eb4d0ea2-0748-4606-a396-214c7700a034"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
