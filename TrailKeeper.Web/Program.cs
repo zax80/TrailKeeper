@@ -20,6 +20,7 @@ builder.Services
         options.Password.RequireNonAlphanumeric = false;
         options.Password.RequireUppercase = false;
     })
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<TrailKeeperDbContext>();
 
 builder.Services.AddScoped<ITrailService, TrailService>();
