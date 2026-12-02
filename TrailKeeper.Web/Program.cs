@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using TrailKeeper.Data;
 using TrailKeeper.Services.Core;
 using TrailKeeper.Services.Core.Contracts;
+using TrailKeeper.Services.Core.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,7 @@ builder.Services
         options.Password.RequireUppercase = false;
     })
     .AddRoles<IdentityRole>()
+    .AddUserManager<TrailKeeperUserManager>()
     .AddEntityFrameworkStores<TrailKeeperDbContext>();
 
 builder.Services.AddScoped<ITrailService, TrailService>();
