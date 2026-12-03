@@ -16,14 +16,16 @@ public static class ValidationConstants
     public const double DurationMin = 0.5;
     public const double DurationMax = 72;
 
+    public const string DemoUserId = "ef12af2b-c21d-429b-8f25-01cd5d993437";
+
     // Region
     public const int RegionNameMaxLength = 50;
     public const int RegionDescriptionMaxLength = 500;
+    public const int RegionNameMinLength = 3;
 
     // Difficulty
     public const int DifficultyNameMaxLength = 30;
-
-    public const string DemoUserId = "ef12af2b-c21d-429b-8f25-01cd5d993437";
-
-    public const int RegionNameMinLength = 3;
+    public const int DifficultyNameMinLength = 3;
+    public const int DifficultyLevelMin = 1;
+    public const int DifficultyLevelMax = 10;
 }
