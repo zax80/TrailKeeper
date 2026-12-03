@@ -1,0 +1,36 @@
+﻿@model IEnumerable<RegionListItemViewModel>
+@{
+    ViewData["Title"] = "Regions";
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Regions</h1>
+    <a class="btn btn-success" asp-action="Create">+ Add region</a>
+</div>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th class="text-end">Trails</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var region in Model)
+        {
+            <tr>
+                <td>@region.Name</td>
+                <td>@region.Description</td>
+                <td class="text-end">@region.TrailsCount</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@region.Id">Edit</a>
+                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@region.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
