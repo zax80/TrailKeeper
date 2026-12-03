@@ -1,0 +1,36 @@
+﻿@model IEnumerable<DifficultyListItemViewModel>
+@{
+    ViewData["Title"] = "Difficulties";
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Difficulties</h1>
+    <a class="btn btn-success" asp-action="Create">+ Add difficulty</a>
+</div>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th class="text-end">Level</th>
+            <th class="text-end">Trails</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var difficulty in Model)
+        {
+            <tr>
+                <td>@difficulty.Name</td>
+                <td class="text-end">@difficulty.Level</td>
+                <td class="text-end">@difficulty.TrailsCount</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@difficulty.Id">Edit</a>
+                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@difficulty.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

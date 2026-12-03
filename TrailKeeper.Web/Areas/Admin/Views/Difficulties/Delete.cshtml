@@ -1,0 +1,34 @@
+﻿@model DifficultyDeleteViewModel
+@{
+    ViewData["Title"] = "Delete difficulty";
+}
+
+<partial name="_AdminNav" />
+
+<div class="card border-danger shadow-sm">
+    <div class="card-body">
+        <h1 class="h4 card-title text-danger">Delete difficulty</h1>
+
+        @if (Model.TrailsCount > 0)
+        {
+            <p class="mb-0">
+                <strong>@Model.Name</strong> cannot be deleted because @Model.TrailsCount
+                @(Model.TrailsCount == 1 ? "trail uses" : "trails use") it.
+                Move or delete those trails first.
+            </p>
+        }
+        else
+        {
+            <p class="mb-0">Are you sure you want to delete <strong>@Model.Name</strong>? This cannot be undone.</p>
+        }
+    </div>
+    <div class="card-footer bg-transparent">
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            @if (Model.TrailsCount == 0)
+            {
+                <button type="submit" class="btn btn-danger">Yes, delete</button>
+            }
+            <a class="btn btn-outline-secondary" asp-action="Index">Back to difficulties</a>
+        </form>
+    </div>
+</div>
