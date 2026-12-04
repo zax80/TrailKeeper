@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using TrailKeeper.Data;
 using TrailKeeper.Services.Core;
 using TrailKeeper.Services.Core.Contracts;
+using TrailKeeper.Services.Core.Gpx;
 using TrailKeeper.Services.Core.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,6 +31,7 @@ builder.Services.AddScoped<ILookupService, LookupService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IRegionService, RegionService>();
 builder.Services.AddScoped<IDifficultyService, DifficultyService>();
+builder.Services.AddSingleton<IGpxParser, GpxParser>();
 builder.Services.AddScoped<ITrackService, TrackService>();
 
 builder.Services.AddControllersWithViews(options =>

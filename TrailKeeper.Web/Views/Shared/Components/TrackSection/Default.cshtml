@@ -1,0 +1,50 @@
+﻿@model TrailKeeper.Web.ViewModels.Tracks.TrackSectionViewModel
+
+<section class="card shadow-sm mt-4">
+    <div class="card-header bg-transparent">
+        <h2 class="h5 mb-0">Route</h2>
+    </div>
+    <div class="card-body">
+        @if (Model.Track != null)
+        {
+            <dl class="row mb-3">
+                <dt class="col-sm-3">Distance</dt>
+                <dd class="col-sm-9">@Model.Track.DistanceKm km</dd>
+
+                <dt class="col-sm-3">Elevation gain</dt>
+                <dd class="col-sm-9">@Model.Track.ElevationGainM m</dd>
+
+                <dt class="col-sm-3">File</dt>
+                <dd class="col-sm-9">@Model.Track.FileName (@Model.Track.PointsCount points)</dd>
+            </dl>
+        }
+        else
+        {
+            <p class="text-muted">No route has been uploaded for this trail yet.</p>
+        }
+
+        @if (Model.CanManage)
+        {
+            <form asp-controller="Tracks" asp-action="Upload" asp-route-trailId="@Model.TrailId"
+                  method="post" enctype="multipart/form-data" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <input type="file" name="gpxFile" accept=".gpx" class="form-control form-control-sm" required />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-sm btn-success">
+                        @(Model.Track == null ? "Upload GPX" : "Replace GPX")
+                    </button>
+                </div>
+            </form>
+
+            @if (Model.Track != null)
+            {
+                <form asp-controller="Tracks" asp-action="Delete" asp-route-trailId="@Model.TrailId"
+                      method="post" class="mt-2"
+                      onsubmit="return confirm('Remove the route from this trail?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove route</button>
+                </form>
+            }
+        }
+    </div>
+</section>

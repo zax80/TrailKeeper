@@ -34,6 +34,7 @@
             <dt class="col-sm-4">Added by</dt>
             <dd class="col-sm-8">@Model.CreatorName</dd>
         </dl>
+        @await Component.InvokeAsync("TrackSection", new { trailId = Model.Id })
     </div>
     <div class="card-footer bg-transparent d-flex gap-2">
         @if (Model.CreatorId != null && Model.CreatorId == User.FindFirstValue(ClaimTypes.NameIdentifier))
