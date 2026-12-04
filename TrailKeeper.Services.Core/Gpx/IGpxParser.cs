@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace TrailKeeper.Services.Core.Gpx;
 
-namespace TrailKeeper.Services.Core.Gpx
+public interface IGpxParser
 {
-    internal class IGpxParser
-    {
-    }
+    /// <exception cref="InvalidGpxException">The stream is not a usable GPX track.</exception>
+    ParsedTrack Parse(Stream stream);
 }
