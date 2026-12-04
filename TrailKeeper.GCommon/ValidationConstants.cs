@@ -28,4 +28,9 @@ public static class ValidationConstants
     public const int DifficultyNameMinLength = 3;
     public const int DifficultyLevelMin = 1;
     public const int DifficultyLevelMax = 10;
+
+    // Track
+    public const int TrackFileNameMaxLength = 255;
+    public const int TrackMaxFileSizeBytes = 2 * 1024 * 1024;
+    public const int TrackMaxPoints = 1500;
 }

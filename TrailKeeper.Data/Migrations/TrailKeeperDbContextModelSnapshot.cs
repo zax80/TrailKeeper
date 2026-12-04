@@ -545,6 +545,47 @@ namespace TrailKeeper.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TrailKeeper.Data.Models.TrailTrack", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("DistanceKm")
+                        .HasPrecision(7, 2)
+                        .HasColumnType("decimal(7,2)");
+
+                    b.Property<int>("ElevationGainM")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("PointsCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PointsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TrailId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UploadedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrailId")
+                        .IsUnique();
+
+                    b.ToTable("TrailTracks");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -622,6 +663,17 @@ namespace TrailKeeper.Data.Migrations
                     b.Navigation("Region");
                 });
 
+            modelBuilder.Entity("TrailKeeper.Data.Models.TrailTrack", b =>
+                {
+                    b.HasOne("TrailKeeper.Data.Models.Trail", "Trail")
+                        .WithOne("Track")
+                        .HasForeignKey("TrailKeeper.Data.Models.TrailTrack", "TrailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Trail");
+                });
+
             modelBuilder.Entity("TrailKeeper.Data.Models.Difficulty", b =>
                 {
                     b.Navigation("Trails");
@@ -630,6 +682,11 @@ namespace TrailKeeper.Data.Migrations
             modelBuilder.Entity("TrailKeeper.Data.Models.Region", b =>
                 {
                     b.Navigation("Trails");
+                });
+
+            modelBuilder.Entity("TrailKeeper.Data.Models.Trail", b =>
+                {
+                    b.Navigation("Track");
                 });
 #pragma warning restore 612, 618
         }

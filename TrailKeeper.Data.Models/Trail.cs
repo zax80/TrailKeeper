@@ -34,4 +34,6 @@ public class Trail
     public string? CreatorId { get; set; }
 
     public IdentityUser? Creator { get; set; }
+
+    public TrailTrack? Track { get; set; }
 }
