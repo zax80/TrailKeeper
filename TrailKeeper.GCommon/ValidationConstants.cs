@@ -33,4 +33,6 @@ public static class ValidationConstants
     public const int TrackFileNameMaxLength = 255;
     public const int TrackMaxFileSizeBytes = 2 * 1024 * 1024;
     public const int TrackMaxPoints = 1500;
+
+    public const int TrailSearchTermMaxLength = 100;
 }
