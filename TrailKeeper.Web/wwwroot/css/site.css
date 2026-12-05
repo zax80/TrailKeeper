@@ -20,3 +20,7 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+.track-map {
+    height: 420px;
+}

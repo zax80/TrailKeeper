@@ -7,6 +7,9 @@
     <div class="card-body">
         @if (Model.Track != null)
         {
+            <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+            <div id="track-map" class="track-map rounded border mb-3"
+                 data-points-url="@Url.Action("Points", "Tracks", new { trailId = Model.TrailId })"></div>
             <dl class="row mb-3">
                 <dt class="col-sm-3">Distance</dt>
                 <dd class="col-sm-9">@Model.Track.DistanceKm km</dd>
