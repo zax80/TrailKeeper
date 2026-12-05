@@ -3,6 +3,7 @@ using TrailKeeper.Data;
 using TrailKeeper.Data.Models;
 using TrailKeeper.Services.Core.Contracts;
 using TrailKeeper.Web.ViewModels.Trails;
+using System.Linq.Expressions;
 
 namespace TrailKeeper.Services.Core;
 
@@ -15,21 +16,23 @@ public class TrailService : ITrailService
         this.dbContext = dbContext;
     }
 
+    private static readonly Expression<Func<Trail, TrailListItemViewModel>> ListItemProjection =
+        t => new TrailListItemViewModel
+        {
+            Id = t.Id,
+            Name = t.Name,
+            RegionName = t.Region.Name,
+            DifficultyName = t.Difficulty.Name,
+            LengthKm = t.LengthKm,
+            DurationHours = t.DurationHours
+        };
+
     public async Task<IEnumerable<TrailListItemViewModel>> GetAllAsync()
     {
         return await dbContext.Trails
             .AsNoTracking()
             .OrderBy(t => t.Name)
-            .Select(t => new TrailListItemViewModel
-            {
-                Id = t.Id,
-                Name = t.Name,
-                RegionName = t.Region.Name,
-                DifficultyName = t.Difficulty.Name,
-                LengthKm = t.LengthKm,
-                DurationHours = t.DurationHours,
-                CreatorId = t.CreatorId
-            })
+            .Select(ListItemProjection)
             .ToListAsync();
     }
 
@@ -39,16 +42,7 @@ public class TrailService : ITrailService
             .AsNoTracking()
             .OrderByDescending(t => t.CreatedOn)
             .Take(count)
-            .Select(t => new TrailListItemViewModel
-            {
-                Id = t.Id,
-                Name = t.Name,
-                RegionName = t.Region.Name,
-                DifficultyName = t.Difficulty.Name,
-                LengthKm = t.LengthKm,
-                DurationHours = t.DurationHours,
-                CreatorId = t.CreatorId
-            })
+            .Select(ListItemProjection)
             .ToListAsync();
     }
 
