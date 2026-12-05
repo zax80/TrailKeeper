@@ -24,3 +24,52 @@ body {
 .track-map {
     height: 420px;
 }
+
+.track-profile {
+    min-height: 220px;
+}
+
+    .track-profile svg {
+        display: block;
+        width: 100%;
+        touch-action: pan-y;
+    }
+
+    .track-profile text {
+        font-size: 11px;
+        fill: currentColor;
+        opacity: .7;
+    }
+
+    .track-profile .profile-tooltip {
+        font-size: 12px;
+        font-weight: 600;
+        opacity: 1;
+    }
+
+.profile-grid {
+    stroke: currentColor;
+    opacity: .12;
+}
+
+.profile-area {
+    fill: rgba(217, 72, 15, .18);
+}
+
+.profile-line {
+    fill: none;
+    stroke: #d9480f;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.profile-cursor {
+    stroke: currentColor;
+    opacity: .5;
+}
+
+.profile-dot {
+    fill: #1c7ed6;
+    stroke: #fff;
+    stroke-width: 2;
+}
