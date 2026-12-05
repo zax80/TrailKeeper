@@ -1,4 +1,5 @@
 ﻿using TrailKeeper.Web.ViewModels.Trails;
+using TrailKeeper.Web.ViewModels.Shared;
 
 namespace TrailKeeper.Services.Core.Contracts;
 
@@ -21,4 +22,6 @@ public interface ITrailService
     Task<bool> UpdateAsync(int id, TrailFormViewModel model);
 
     Task<bool> DeleteAsync(int id);
+
+    Task<PagedResult<TrailListItemViewModel>> GetPagedAsync(TrailQueryViewModel query);
 }

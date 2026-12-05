@@ -1,14 +1,18 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 using TrailKeeper.Data;
 using TrailKeeper.Data.Models;
 using TrailKeeper.Services.Core.Contracts;
+using TrailKeeper.Web.ViewModels.Shared;
 using TrailKeeper.Web.ViewModels.Trails;
-using System.Linq.Expressions;
+using static TrailKeeper.GCommon.ValidationConstants;
 
 namespace TrailKeeper.Services.Core;
 
 public class TrailService : ITrailService
 {
+    private const int PageSize = 9;
+
     private readonly TrailKeeperDbContext dbContext;
 
     public TrailService(TrailKeeperDbContext dbContext)
@@ -161,5 +165,74 @@ public class TrailService : ITrailService
         dbContext.Trails.Remove(trail);
         await dbContext.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<PagedResult<TrailListItemViewModel>> GetPagedAsync(TrailQueryViewModel query)
+    {
+        IQueryable<Trail> trails = dbContext.Trails.AsNoTracking();
+
+        string? term = NormalizeSearchTerm(query.SearchTerm);
+        if (term != null)
+        {
+            trails = trails.Where(t =>
+                t.Name.Contains(term) ||
+                t.StartPoint.Contains(term) ||
+                t.Region.Name.Contains(term));
+        }
+
+        if (query.RegionId.HasValue)
+        {
+            trails = trails.Where(t => t.RegionId == query.RegionId.Value);
+        }
+
+        if (query.DifficultyId.HasValue)
+        {
+            trails = trails.Where(t => t.DifficultyId == query.DifficultyId.Value);
+        }
+
+        trails = ApplySorting(trails, query.Sorting);
+
+        int totalCount = await trails.CountAsync();
+        int totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
+        int page = Math.Clamp(query.Page, 1, totalPages);
+
+        List<TrailListItemViewModel> items = await trails
+            .Skip((page - 1) * PageSize)
+            .Take(PageSize)
+            .Select(ListItemProjection)
+            .ToListAsync();
+
+        return new PagedResult<TrailListItemViewModel>
+        {
+            Items = items,
+            Page = page,
+            PageSize = PageSize,
+            TotalCount = totalCount
+        };
+    }
+
+    private static IQueryable<Trail> ApplySorting(IQueryable<Trail> trails, TrailSorting sorting)
+    {
+        // Id is the final tie-breaker so that paging is stable between requests.
+        return sorting switch
+        {
+            TrailSorting.Newest => trails.OrderByDescending(t => t.CreatedOn).ThenBy(t => t.Id),
+            TrailSorting.ShortestFirst => trails.OrderBy(t => t.LengthKm).ThenBy(t => t.Id),
+            TrailSorting.LongestFirst => trails.OrderByDescending(t => t.LengthKm).ThenBy(t => t.Id),
+            TrailSorting.EasiestFirst => trails.OrderBy(t => t.Difficulty.Level).ThenBy(t => t.Id),
+            _ => trails.OrderBy(t => t.Name).ThenBy(t => t.Id)
+        };
+    }
+
+    private static string? NormalizeSearchTerm(string? searchTerm)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            return null;
+        }
+
+        string term = searchTerm.Trim();
+
+        return term.Length > TrailSearchTermMaxLength ? term[..TrailSearchTermMaxLength] : term;
     }
 }
