@@ -1,0 +1,41 @@
+﻿@model PagerViewModel
+
+@if (Model.TotalPages > 1)
+{
+    int first = Math.Max(1, Model.Page - 2);
+    int last = Math.Min(Model.TotalPages, Model.Page + 2);
+
+    <nav aria-label="Pages">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                <a class="page-link" asp-area="" asp-controller="Trails" asp-action="Index"
+                   asp-all-route-data="@LinkTo(Model.Page - 1)">Previous</a>
+            </li>
+
+            @for (int number = first; number <= last; number++)
+            {
+                <li class="page-item @(number == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-area="" asp-controller="Trails" asp-action="Index"
+                       asp-all-route-data="@LinkTo(number)">@number</a>
+                </li>
+            }
+
+            <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-area="" asp-controller="Trails" asp-action="Index"
+                   asp-all-route-data="@LinkTo(Model.Page + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}
+
+@functions {
+    private Dictionary<string, string> LinkTo(int page)
+    {
+        var values = new Dictionary<string, string>(Model.RouteValues)
+        {
+            ["page"] = Math.Clamp(page, 1, Model.TotalPages).ToString()
+        };
+
+        return values;
+    }
+}

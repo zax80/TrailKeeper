@@ -31,15 +31,6 @@ public class TrailService : ITrailService
             DurationHours = t.DurationHours
         };
 
-    public async Task<IEnumerable<TrailListItemViewModel>> GetAllAsync()
-    {
-        return await dbContext.Trails
-            .AsNoTracking()
-            .OrderBy(t => t.Name)
-            .Select(ListItemProjection)
-            .ToListAsync();
-    }
-
     public async Task<IEnumerable<TrailListItemViewModel>> GetLatestAsync(int count)
     {
         return await dbContext.Trails

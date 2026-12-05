@@ -5,8 +5,6 @@ namespace TrailKeeper.Services.Core.Contracts;
 
 public interface ITrailService
 {
-    Task<IEnumerable<TrailListItemViewModel>> GetAllAsync();
-
     Task<IEnumerable<TrailListItemViewModel>> GetLatestAsync(int count);
 
     Task<TrailDetailsViewModel?> GetDetailsAsync(int id);

@@ -19,10 +19,17 @@ public class TrailsController : Controller
     }
 
     [AllowAnonymous]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromQuery] TrailQueryViewModel query)
     {
-        var trails = await trailService.GetAllAsync();
-        return View(trails);
+        var model = new TrailIndexViewModel
+        {
+            Query = query,
+            Trails = await trailService.GetPagedAsync(query),
+            Regions = await lookupService.GetRegionsAsync(),
+            Difficulties = await lookupService.GetDifficultiesAsync()
+        };
+
+        return View(model);
     }
 
     [AllowAnonymous]

@@ -1,34 +1,101 @@
-﻿@model IEnumerable<TrailListItemViewModel>
+﻿@model TrailIndexViewModel
+@using static TrailKeeper.GCommon.ValidationConstants
 @{
     ViewData["Title"] = "Trails";
+
+    var query = Model.Query;
+    bool isFiltered = !string.IsNullOrWhiteSpace(query.SearchTerm)
+        || query.RegionId.HasValue
+        || query.DifficultyId.HasValue;
+
+    var sortingItems = new SelectList(
+        Html.GetEnumSelectList<TrailSorting>(), "Value", "Text", ((int)query.Sorting).ToString());
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h3 mb-0">Trails</h1>
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <a class="btn btn-success" asp-action="Create">+ Add trail</a>
-    }
+    <a class="btn btn-success" asp-action="Create">+ Add trail</a>
 </div>
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">
-        No trails yet. 
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <a asp-action="Create">Add the first one.</a>
-        }
+<form method="get" asp-action="Index" class="card card-body shadow-sm mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-4">
+            <label for="searchTerm" class="form-label">Search</label>
+            <input id="searchTerm" name="searchTerm" value="@query.SearchTerm" class="form-control"
+                   placeholder="Name, start point or region" maxlength="@TrailSearchTermMaxLength" />
+        </div>
+
+        <div class="col-md-4 col-lg-2">
+            <label for="regionId" class="form-label">Region</label>
+            <select id="regionId" name="regionId" class="form-select">
+                <option value="">All regions</option>
+                @foreach (var region in Model.Regions)
+                {
+                    <option value="@region.Id" selected="@(query.RegionId == region.Id)">@region.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 col-lg-2">
+            <label for="difficultyId" class="form-label">Difficulty</label>
+            <select id="difficultyId" name="difficultyId" class="form-select">
+                <option value="">All levels</option>
+                @foreach (var difficulty in Model.Difficulties)
+                {
+                    <option value="@difficulty.Id" selected="@(query.DifficultyId == difficulty.Id)">@difficulty.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 col-lg-2">
+            <label for="sorting" class="form-label">Sort by</label>
+            <select id="sorting" name="sorting" class="form-select" asp-items="sortingItems"></select>
+        </div>
+
+        <div class="col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-success">Search</button>
+            @if (isFiltered)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+            }
+        </div>
     </div>
+</form>
+
+@if (Model.Trails.TotalCount == 0)
+{
+    @if (isFiltered)
+    {
+        <div class="alert alert-info">
+            No trails match your search. <a asp-action="Index">Clear the filters.</a>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            No trails yet. <a asp-action="Create">Add the first one.</a>
+        </div>
+    }
 }
 else
 {
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-        @foreach (var trail in Model)
+    <p class="text-muted">
+        @Model.Trails.TotalCount @(Model.Trails.TotalCount == 1 ? "trail" : "trails") found
+    </p>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+        @foreach (var trail in Model.Trails.Items)
         {
             <div class="col">
                 <partial name="_TrailCard" model="trail" />
             </div>
         }
     </div>
+
+    <partial name="_Pager" model="new PagerViewModel
+                           {
+                               Page = Model.Trails.Page,
+                               TotalPages = Model.Trails.TotalPages,
+                               RouteValues = query.ToRouteValues()
+                           }" />
 }
