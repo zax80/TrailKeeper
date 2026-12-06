@@ -28,6 +28,12 @@ public class TrailConfiguration : IEntityTypeConfiguration<Trail>
               .HasForeignKey(t => t.CreatorId)
               .OnDelete(DeleteBehavior.Restrict);
 
+        entity.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_Trails_LengthKm", "[LengthKm] > 0");
+            t.HasCheckConstraint("CK_Trails_ElevationGainM", "[ElevationGainM] >= 0");
+        });
+
 
         entity.HasData(
             new Trail

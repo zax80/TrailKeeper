@@ -489,7 +489,12 @@ namespace TrailKeeper.Data.Migrations
 
                     b.HasIndex("RegionId");
 
-                    b.ToTable("Trails");
+                    b.ToTable("Trails", t =>
+                        {
+                            t.HasCheckConstraint("CK_Trails_ElevationGainM", "[ElevationGainM] >= 0");
+
+                            t.HasCheckConstraint("CK_Trails_LengthKm", "[LengthKm] > 0");
+                        });
 
                     b.HasData(
                         new
