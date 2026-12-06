@@ -33,6 +33,7 @@ builder.Services.AddScoped<IRegionService, RegionService>();
 builder.Services.AddScoped<IDifficultyService, DifficultyService>();
 builder.Services.AddSingleton<IGpxParser, GpxParser>();
 builder.Services.AddScoped<ITrackService, TrackService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 
 builder.Services.AddControllersWithViews(options =>
 {
