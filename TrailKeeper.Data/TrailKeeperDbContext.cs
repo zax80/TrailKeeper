@@ -19,6 +19,8 @@ public class TrailKeeperDbContext : IdentityDbContext
 
     public DbSet<TrailTrack> TrailTracks { get; set; } = null!;
 
+    public DbSet<Review> Reviews { get; set; } = null!;
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

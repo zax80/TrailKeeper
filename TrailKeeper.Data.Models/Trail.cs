@@ -36,4 +36,6 @@ public class Trail
     public IdentityUser? Creator { get; set; }
 
     public TrailTrack? Track { get; set; }
+
+    public ICollection<Review> Reviews { get; set; } = new HashSet<Review>();
 }

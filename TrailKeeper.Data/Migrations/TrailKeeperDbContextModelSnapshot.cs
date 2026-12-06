@@ -393,6 +393,45 @@ namespace TrailKeeper.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TrailKeeper.Data.Models.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TrailId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TrailId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("Reviews", t =>
+                        {
+                            t.HasCheckConstraint("CK_Reviews_Rating", "[Rating] BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("TrailKeeper.Data.Models.Trail", b =>
                 {
                     b.Property<int>("Id")
@@ -637,6 +676,25 @@ namespace TrailKeeper.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TrailKeeper.Data.Models.Review", b =>
+                {
+                    b.HasOne("TrailKeeper.Data.Models.Trail", "Trail")
+                        .WithMany("Reviews")
+                        .HasForeignKey("TrailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Trail");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("TrailKeeper.Data.Models.Trail", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Creator")
@@ -686,6 +744,8 @@ namespace TrailKeeper.Data.Migrations
 
             modelBuilder.Entity("TrailKeeper.Data.Models.Trail", b =>
                 {
+                    b.Navigation("Reviews");
+
                     b.Navigation("Track");
                 });
 #pragma warning restore 612, 618

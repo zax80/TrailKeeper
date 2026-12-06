@@ -34,5 +34,11 @@ public static class ValidationConstants
     public const int TrackMaxFileSizeBytes = 2 * 1024 * 1024;
     public const int TrackMaxPoints = 1500;
 
+    // Review
+    public const int ReviewRatingMin = 1;
+    public const int ReviewRatingMax = 5;
+    public const int ReviewCommentMinLength = 5;
+    public const int ReviewCommentMaxLength = 1000;
+
     public const int TrailSearchTermMaxLength = 100;
 }
