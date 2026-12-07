@@ -35,6 +35,7 @@
             <dd class="col-sm-8">@Model.CreatorName</dd>
         </dl>
         @await Component.InvokeAsync("TrackSection", new { trailId = Model.Id })
+        @await Component.InvokeAsync("ReviewSection", new { trailId = Model.Id })
     </div>
     <div class="card-footer bg-transparent d-flex gap-2">
         @if (Model.CreatorId != null && Model.CreatorId == User.FindFirstValue(ClaimTypes.NameIdentifier))
@@ -49,4 +50,5 @@
 @section Scripts {
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="~/js/track-map.js" asp-append-version="true"></script>
+    <partial name="_ValidationScriptsPartial" />
 }

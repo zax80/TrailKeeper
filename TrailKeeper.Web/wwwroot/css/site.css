@@ -73,3 +73,7 @@ body {
     stroke: #fff;
     stroke-width: 2;
 }
+
+.review-comment {
+    white-space: pre-line;
+}

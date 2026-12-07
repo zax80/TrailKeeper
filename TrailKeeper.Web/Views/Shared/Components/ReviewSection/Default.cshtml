@@ -1,0 +1,64 @@
+﻿@model TrailKeeper.Web.ViewModels.Reviews.ReviewSectionViewModel
+
+<section class="card shadow-sm mt-4">
+    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0">Reviews</h2>
+
+        @if (Model.AverageRating.HasValue)
+        {
+            <span>
+                <span class="text-warning">@(new string('★', (int)Math.Round(Model.AverageRating.Value)))</span>
+                <span class="fw-semibold">@Model.AverageRating.Value.ToString("0.0") / 5</span>
+                <span class="text-muted">(@Model.ReviewsCount)</span>
+            </span>
+        }
+    </div>
+
+    <div class="card-body">
+        @if (!Model.IsAuthenticated)
+        {
+            <p class="text-muted">
+                <a asp-area="Identity" asp-page="/Account/Login">Log in</a> to write a review.
+            </p>
+        }
+        else if (Model.HasReviewed)
+        {
+            <p class="text-muted">You have already reviewed this trail.</p>
+        }
+        else
+        {
+            <form asp-controller="Reviews" asp-action="Create" asp-route-trailId="@Model.TrailId" method="post" class="mb-4">
+                <partial name="_ReviewForm" model="Model.Form" />
+                <button type="submit" class="btn btn-success">Post review</button>
+            </form>
+        }
+
+        @if (!Model.Reviews.Any())
+        {
+            <p class="text-muted mb-0">No reviews yet.</p>
+        }
+
+        @foreach (var review in Model.Reviews)
+        {
+            <div class="border-top pt-3 mt-3">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <strong>@review.AuthorName</strong>
+                        <span class="text-warning ms-2">@(new string('★', review.Rating))</span>
+                    </div>
+                    <small class="text-muted">@review.CreatedOn.ToString("dd.MM.yyyy")</small>
+                </div>
+
+                <p class="review-comment mb-2">@review.Comment</p>
+
+                @if (review.CanDelete)
+                {
+                    <form asp-controller="Reviews" asp-action="Delete" asp-route-id="@review.Id" method="post"
+                          onsubmit="return confirm('Delete this review?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</section>
