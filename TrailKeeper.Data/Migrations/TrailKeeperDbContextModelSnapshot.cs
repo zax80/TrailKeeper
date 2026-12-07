@@ -430,6 +430,44 @@ namespace TrailKeeper.Data.Migrations
                         {
                             t.HasCheckConstraint("CK_Reviews_Rating", "[Rating] BETWEEN 1 AND 5");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Comment = "Clear marking and great views from the top. Start early to avoid the crowds.",
+                            CreatedOn = new DateTime(2026, 11, 14, 9, 30, 0, 0, DateTimeKind.Utc),
+                            Rating = 5,
+                            TrailId = 1,
+                            UserId = "ef12af2b-c21d-429b-8f25-01cd5d993437"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Comment = "Steep in the last part, but worth it. Bring enough water.",
+                            CreatedOn = new DateTime(2026, 11, 16, 14, 10, 0, 0, DateTimeKind.Utc),
+                            Rating = 4,
+                            TrailId = 1,
+                            UserId = "d74fc90e-cd8e-4e1d-936f-9cb3df7fda63"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Comment = "A relaxed walk with a nice picnic spot halfway.",
+                            CreatedOn = new DateTime(2026, 11, 18, 11, 0, 0, 0, DateTimeKind.Utc),
+                            Rating = 4,
+                            TrailId = 2,
+                            UserId = "ef12af2b-c21d-429b-8f25-01cd5d993437"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Comment = "Pretty, but muddy after rain. Good boots are a must.",
+                            CreatedOn = new DateTime(2026, 11, 20, 16, 45, 0, 0, DateTimeKind.Utc),
+                            Rating = 3,
+                            TrailId = 3,
+                            UserId = "d74fc90e-cd8e-4e1d-936f-9cb3df7fda63"
+                        });
                 });
 
             modelBuilder.Entity("TrailKeeper.Data.Models.Trail", b =>
