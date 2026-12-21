@@ -44,7 +44,7 @@ public class ReviewService : IReviewService
                 .Select(r => new ReviewListItemViewModel
                 {
                     Id = r.Id,
-                    AuthorName = ToDisplayName(r.UserName),
+                    AuthorName = UserDisplayName.From(r.UserName),
                     Rating = r.Rating,
                     Comment = r.Comment,
                     CreatedOn = r.CreatedOn,
@@ -102,18 +102,5 @@ public class ReviewService : IReviewService
         await dbContext.SaveChangesAsync();
 
         return trailId;
-    }
-
-    // Reviews are public, so the e-mail address used as user name is never shown in full.
-    private static string ToDisplayName(string? userName)
-    {
-        if (string.IsNullOrWhiteSpace(userName))
-        {
-            return "Anonymous";
-        }
-
-        int atIndex = userName.IndexOf('@');
-
-        return atIndex > 0 ? userName[..atIndex] : userName;
     }
 }

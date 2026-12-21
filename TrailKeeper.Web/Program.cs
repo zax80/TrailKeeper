@@ -36,6 +36,8 @@ builder.Services.AddScoped<ITrackService, TrackService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IConditionReportService, ConditionReportService>();
 
 // Role changes and blocked accounts take effect within a minute instead of the default 30.
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
