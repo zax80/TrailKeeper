@@ -16,7 +16,8 @@ trail. They can also save trails to a personal favorites list. A trail can be ed
 only by the user who created it.
 
 Administrators get an admin area: basic statistics, management of regions and difficulty levels,
-and the right to edit or delete any trail and to remove any review.
+user management (granting or removing the administrator role, blocking accounts), and the right to
+edit or delete any trail and to remove any review.
 
 ## Running locally
 
@@ -69,7 +70,7 @@ References only point downward. Controllers know about service interfaces, not t
 
 Services: `TrailService` (CRUD, search, filtering, paging, ownership), `LookupService`,
 `RegionService` and `DifficultyService` (admin), `TrackService` and `GpxParser` (routes),
-`ReviewService`, `FavoriteService`, `DashboardService`. `TrailKeeperUserManager` gives every new
+`ReviewService`, `FavoriteService`, `UserService`, `DashboardService`. `TrailKeeperUserManager` gives every new
 account the `User` role.
 
 ## Data model
@@ -114,6 +115,10 @@ composite primary key, so a trail can be saved only once per user. Regions (5) a
   migrations, so generating a hash at runtime would produce a new migration every time.
 - **Request culture is fixed to `en-US`** so decimal input (`7.5`) is parsed the same way on
   every machine.
+- **User management has guard rails.** An administrator can't change their own account, the last
+  administrator keeps the role, and an administrator must lose the role before being blocked.
+  Every change renews the user's security stamp; with a one-minute validation interval, new roles
+  and blocks apply to open sessions without a new login.
 
 ## Tests
 
