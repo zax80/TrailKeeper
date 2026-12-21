@@ -8,18 +8,16 @@
     };
 }
 
-<div class="d-flex align-items-center gap-3">
+<div class="d-flex align-items-center gap-3" data-favorite>
     @if (Model.IsAuthenticated)
     {
-        <form asp-controller="Favorites" asp-action="Toggle" asp-route-trailId="@Model.TrailId" method="post">
-            @if (Model.IsFavorite)
-            {
-                <button type="submit" class="btn btn-warning" aria-pressed="true">★ Saved</button>
-            }
-            else
-            {
-                <button type="submit" class="btn btn-outline-warning" aria-pressed="false">☆ Save</button>
-            }
+        <form asp-controller="Favorites" asp-action="Toggle" asp-route-trailId="@Model.TrailId" method="post"
+              data-favorite-toggle>
+            <button type="submit" data-favorite-button
+                    class="btn @(Model.IsFavorite ? "btn-warning" : "btn-outline-warning")"
+                    aria-pressed="@(Model.IsFavorite ? "true" : "false")">
+                @(Model.IsFavorite ? "★ Saved" : "☆ Save")
+            </button>
         </form>
     }
     else
@@ -28,5 +26,5 @@
            asp-route-returnUrl="@Url.Action("Details", "Trails", new { id = Model.TrailId })">☆ Log in to save</a>
     }
 
-    <small class="text-muted">@savedBy</small>
+    <small class="text-muted" data-favorite-count>@savedBy</small>
 </div>

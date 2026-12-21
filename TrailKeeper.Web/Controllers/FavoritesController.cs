@@ -35,6 +35,12 @@ public class FavoritesController : Controller
             return NotFound();
         }
 
+        if (IsAjaxRequest())
+        {
+            var state = await favoriteService.GetButtonAsync(trailId, CurrentUserId);
+            return Json(new { isFavorite = state.IsFavorite, favoritesCount = state.FavoritesCount });
+        }
+
         TempData["Success"] = result == ToggleFavoriteResult.Added
             ? "Trail saved to your favorites."
             : "Trail removed from your favorites.";
@@ -46,5 +52,10 @@ public class FavoritesController : Controller
         }
 
         return RedirectToAction("Details", "Trails", new { id = trailId });
+    }
+
+    private bool IsAjaxRequest()
+    {
+        return string.Equals(Request.Headers["X-Requested-With"], "XMLHttpRequest", StringComparison.Ordinal);
     }
 }

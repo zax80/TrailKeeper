@@ -351,7 +351,7 @@ namespace TrailKeeper.Data.Migrations
 
                     b.HasIndex("TrailId");
 
-                    b.ToTable("Favorite");
+                    b.ToTable("Favorites");
                 });
 
             modelBuilder.Entity("TrailKeeper.Data.Models.Region", b =>
