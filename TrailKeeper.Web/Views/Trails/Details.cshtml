@@ -37,6 +37,7 @@
             <dt class="col-sm-4">Added by</dt>
             <dd class="col-sm-8">@Model.CreatorName</dd>
         </dl>
+        @await Component.InvokeAsync("ConditionSection", new { trailId = Model.Id })
         @await Component.InvokeAsync("TrackSection", new { trailId = Model.Id })
         @await Component.InvokeAsync("ReviewSection", new { trailId = Model.Id })
     </div>

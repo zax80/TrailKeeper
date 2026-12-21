@@ -1,0 +1,103 @@
+﻿@model TrailKeeper.Web.ViewModels.Conditions.ConditionSectionViewModel
+@using TrailKeeper.GCommon
+@using TrailKeeper.Web.Infrastructure
+@using static TrailKeeper.GCommon.ApplicationConstants
+@using static TrailKeeper.GCommon.ValidationConstants
+@{
+    var conditionItems = Html.GetEnumSelectList<TrailCondition>();
+}
+
+@functions {
+    private static string BadgeClass(TrailCondition condition) => condition switch
+    {
+        TrailCondition.AllClear => "bg-success",
+        TrailCondition.Snow or TrailCondition.Ice => "bg-info text-dark",
+        TrailCondition.HutClosed => "bg-danger",
+        TrailCondition.Other => "bg-secondary",
+        _ => "bg-warning text-dark"
+    };
+
+    private static string Age(int daysAgo) => daysAgo switch
+    {
+        0 => "today",
+        1 => "yesterday",
+        _ => $"{daysAgo} days ago"
+    };
+}
+
+<section class="card shadow-sm mt-4">
+    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0">Current conditions</h2>
+
+        @if (Model.CanReport)
+        {
+            <button class="btn btn-sm btn-outline-success" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#condition-form"
+                    aria-expanded="false" aria-controls="condition-form">
+                Report conditions
+            </button>
+        }
+    </div>
+
+    <div class="card-body">
+        @if (Model.CanReport)
+        {
+            <div class="collapse mb-3" id="condition-form">
+                <form asp-controller="Conditions" asp-action="Create" asp-route-trailId="@Model.TrailId" method="post"
+                      class="border rounded p-3">
+                    <div class="mb-3">
+                        <label asp-for="Form.Condition" class="form-label">What did you find?</label>
+                        <select asp-for="Form.Condition" name="Condition" asp-items="conditionItems" class="form-select">
+                            <option value="">Choose a condition</option>
+                        </select>
+                        <span asp-validation-for="Form.Condition" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.Note" class="form-label">Note (optional)</label>
+                        <textarea asp-for="Form.Note" name="Note" class="form-control" rows="2"
+                                  maxlength="@ConditionNoteMaxLength"
+                                  placeholder="For example: snow from the hut to the ridge, crampons needed"></textarea>
+                        <span asp-validation-for="Form.Note" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Send report</button>
+                </form>
+            </div>
+        }
+        else if (!Model.IsAuthenticated)
+        {
+            <p class="text-muted small">
+                Been there recently? <a asp-area="Identity" asp-page="/Account/Login">Log in</a> to report the conditions.
+            </p>
+        }
+
+        @if (!Model.Reports.Any())
+        {
+            <p class="text-muted mb-0">No reports in the last @ConditionReportLifetimeDays days.</p>
+        }
+
+        @foreach (var report in Model.Reports)
+        {
+            <div class="d-flex justify-content-between align-items-start border-top pt-2 mt-2">
+                <div>
+                    <span class="badge @BadgeClass(report.Condition)">@report.Condition.GetDisplayName()</span>
+                    <small class="text-muted ms-2">@Age(report.DaysAgo) · @report.AuthorName</small>
+
+                    @if (!string.IsNullOrEmpty(report.Note))
+                    {
+                        <p class="review-comment mb-0 mt-1">@report.Note</p>
+                    }
+                </div>
+
+                @if (report.CanDelete)
+                {
+                    <form asp-controller="Conditions" asp-action="Delete" asp-route-id="@report.Id" method="post"
+                          onsubmit="return confirm('Delete this report?');">
+                        <button type="submit" class="btn btn-sm btn-link text-danger p-0">Delete</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</section>
