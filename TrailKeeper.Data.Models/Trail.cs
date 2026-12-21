@@ -38,4 +38,6 @@ public class Trail
     public TrailTrack? Track { get; set; }
 
     public ICollection<Review> Reviews { get; set; } = new HashSet<Review>();
+
+    public ICollection<Favorite> Favorites { get; set; } = new HashSet<Favorite>();
 }

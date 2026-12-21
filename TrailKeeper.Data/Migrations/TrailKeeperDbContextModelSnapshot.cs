@@ -336,6 +336,24 @@ namespace TrailKeeper.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TrailKeeper.Data.Models.Favorite", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("TrailId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "TrailId");
+
+                    b.HasIndex("TrailId");
+
+                    b.ToTable("Favorite");
+                });
+
             modelBuilder.Entity("TrailKeeper.Data.Models.Region", b =>
                 {
                     b.Property<int>("Id")
@@ -719,6 +737,25 @@ namespace TrailKeeper.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TrailKeeper.Data.Models.Favorite", b =>
+                {
+                    b.HasOne("TrailKeeper.Data.Models.Trail", "Trail")
+                        .WithMany("Favorites")
+                        .HasForeignKey("TrailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Trail");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("TrailKeeper.Data.Models.Review", b =>
                 {
                     b.HasOne("TrailKeeper.Data.Models.Trail", "Trail")
@@ -787,6 +824,8 @@ namespace TrailKeeper.Data.Migrations
 
             modelBuilder.Entity("TrailKeeper.Data.Models.Trail", b =>
                 {
+                    b.Navigation("Favorites");
+
                     b.Navigation("Reviews");
 
                     b.Navigation("Track");
