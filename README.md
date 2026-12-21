@@ -124,7 +124,7 @@ dotnet test
 xUnit with the EF Core in-memory provider, covering the service layer: GPX parsing (valid and
 broken files, GPS noise, DTD rejection), trail search, filtering and paging, review and favorite
 rules and permissions, and the admin services. Line coverage of `TrailKeeper.Services.Core`:
-**<LINE_COVERAGE>**.
+**84.3%**.
 
 ```bash
 dotnet tool install --global dotnet-reportgenerator-globaltool
