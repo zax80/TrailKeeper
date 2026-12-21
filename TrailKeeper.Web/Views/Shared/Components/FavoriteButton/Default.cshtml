@@ -1,0 +1,32 @@
+﻿@model TrailKeeper.Web.ViewModels.Favorites.FavoriteButtonViewModel
+@{
+    string savedBy = Model.FavoritesCount switch
+    {
+        0 => "Not saved by anyone yet",
+        1 => "Saved by 1 hiker",
+        _ => $"Saved by {Model.FavoritesCount} hikers"
+    };
+}
+
+<div class="d-flex align-items-center gap-3">
+    @if (Model.IsAuthenticated)
+    {
+        <form asp-controller="Favorites" asp-action="Toggle" asp-route-trailId="@Model.TrailId" method="post">
+            @if (Model.IsFavorite)
+            {
+                <button type="submit" class="btn btn-warning" aria-pressed="true">★ Saved</button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-outline-warning" aria-pressed="false">☆ Save</button>
+            }
+        </form>
+    }
+    else
+    {
+        <a class="btn btn-outline-warning" asp-area="Identity" asp-page="/Account/Login"
+           asp-route-returnUrl="@Url.Action("Details", "Trails", new { id = Model.TrailId })">☆ Log in to save</a>
+    }
+
+    <small class="text-muted">@savedBy</small>
+</div>
