@@ -6,5 +6,11 @@ public class PagerViewModel
 
     public int TotalPages { get; set; }
 
+    public string Area { get; set; } = string.Empty;
+
+    public string Controller { get; set; } = "Trails";
+
+    public string Action { get; set; } = "Index";
+
     public Dictionary<string, string> RouteValues { get; set; } = new();
 }

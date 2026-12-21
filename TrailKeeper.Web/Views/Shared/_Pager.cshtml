@@ -8,20 +8,20 @@
     <nav aria-label="Pages">
         <ul class="pagination justify-content-center">
             <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
-                <a class="page-link" asp-area="" asp-controller="Trails" asp-action="Index"
+                <a class="page-link" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="@Model.Action"
                    asp-all-route-data="@LinkTo(Model.Page - 1)">Previous</a>
             </li>
 
             @for (int number = first; number <= last; number++)
             {
                 <li class="page-item @(number == Model.Page ? "active" : "")">
-                    <a class="page-link" asp-area="" asp-controller="Trails" asp-action="Index"
+                    <a class="page-link" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="@Model.Action"
                        asp-all-route-data="@LinkTo(number)">@number</a>
                 </li>
             }
 
             <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
-                <a class="page-link" asp-area="" asp-controller="Trails" asp-action="Index"
+                <a class="page-link" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="@Model.Action"
                    asp-all-route-data="@LinkTo(Model.Page + 1)">Next</a>
             </li>
         </ul>
