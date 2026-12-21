@@ -70,8 +70,8 @@ References only point downward. Controllers know about service interfaces, not t
 
 Services: `TrailService` (CRUD, search, filtering, paging, ownership), `LookupService`,
 `RegionService` and `DifficultyService` (admin), `TrackService` and `GpxParser` (routes),
-`ReviewService`, `FavoriteService`, `UserService`, `DashboardService`. `TrailKeeperUserManager` gives every new
-account the `User` role.
+`ReviewService`, `FavoriteService`, `UserService`, `DashboardService`. `TrailKeeperUserManager`
+gives every new account the `User` role.
 
 ## Data model
 
@@ -93,7 +93,8 @@ composite primary key, so a trail can be saved only once per user. Regions (5) a
   region and difficulty exist, names are unique, the GPX file is usable. The database has the last
   word: unique indexes, `CHECK` constraints (rating 1-5, trail length > 0, elevation gain >= 0).
 - **Ownership is checked on GET and POST.** Hiding the Edit button isn't enough; the POST action
-  verifies the creator too and returns 403 otherwise. Administrators pass the same check for every trail. The admin area is protected once, by a role
+  verifies the creator too and returns 403 otherwise. Administrators pass the same check for every
+  trail. The admin area is protected once, by a role
   check on its abstract base controller. The current user always comes from the authentication
   cookie, never from the request.
 - **GPX files are parsed once, at upload.** The database keeps a simplified list of at most 1,500
@@ -108,6 +109,10 @@ composite primary key, so a trail can be saved only once per user. Regions (5) a
 - **User text is never rendered as HTML.** Razor encoding everywhere, no `Html.Raw`; multi-line
   comments use `white-space: pre-line`. All unsafe requests need the antiforgery token (global
   filter). Queries are LINQ only, no raw SQL.
+- **User management has guard rails.** An administrator can't change their own account, the last
+  administrator keeps the role, and an administrator must lose the role before being blocked.
+  Every change renews the user's security stamp; with a one-minute validation interval, new roles
+  and blocks apply to open sessions without a new login.
 - **Reviews show only the part of the e-mail before the `@`.**
 - **Errors:** `/Home/Error` for exceptions and a status code page for 404 and the rest, in every
   environment.
@@ -115,10 +120,6 @@ composite primary key, so a trail can be saved only once per user. Regions (5) a
   migrations, so generating a hash at runtime would produce a new migration every time.
 - **Request culture is fixed to `en-US`** so decimal input (`7.5`) is parsed the same way on
   every machine.
-- **User management has guard rails.** An administrator can't change their own account, the last
-  administrator keeps the role, and an administrator must lose the role before being blocked.
-  Every change renews the user's security stamp; with a one-minute validation interval, new roles
-  and blocks apply to open sessions without a new login.
 
 ## Tests
 
@@ -128,7 +129,8 @@ dotnet test
 
 xUnit with the EF Core in-memory provider, covering the service layer: GPX parsing (valid and
 broken files, GPS noise, DTD rejection), trail search, filtering and paging, review and favorite
-rules and permissions, and the admin services. Line coverage of `TrailKeeper.Services.Core`:
+rules and permissions, user management rules (with a real `UserManager` over the in-memory
+store), and the admin services. Line coverage of `TrailKeeper.Services.Core`:
 **84.3%**.
 
 ```bash
@@ -154,6 +156,6 @@ those are only verified against SQL Server.
 | `POST /Reviews/Delete/{id}` | review author or administrator |
 | `/Favorites` | authenticated, the user's saved trails |
 | `POST /Favorites/Toggle` | authenticated |
-| `/Admin/Dashboard`, `/Admin/Regions`, `/Admin/Difficulties` | administrator |
+| `/Admin/Dashboard`, `/Admin/Regions`, `/Admin/Difficulties`, `/Admin/Users` | administrator |
 | `/Home/About` | public |
 | `/Identity/Account/Login`, `/Register` | public |
