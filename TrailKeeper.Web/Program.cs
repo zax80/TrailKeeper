@@ -35,6 +35,11 @@ builder.Services.AddSingleton<IGpxParser, GpxParser>();
 builder.Services.AddScoped<ITrackService, TrackService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
+builder.Services.AddScoped<IUserService, UserService>();
+
+// Role changes and blocked accounts take effect within a minute instead of the default 30.
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    options.ValidationInterval = TimeSpan.FromMinutes(1));
 
 builder.Services.AddControllersWithViews(options =>
 {

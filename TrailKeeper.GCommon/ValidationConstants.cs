@@ -39,4 +39,5 @@ public static class ValidationConstants
     public const int ReviewCommentMaxLength = 1000;
 
     public const int TrailSearchTermMaxLength = 100;
+    public const int UserSearchTermMaxLength = 256;
 }
