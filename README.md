@@ -7,12 +7,13 @@ Course project for SoftUni ASP.NET Fundamentals and ASP.NET Advanced (October 20
 ## What it does
 
 Anyone can browse trails, search them by name, start point or region, filter by region and
-difficulty, and see details: region, difficulty, length, elevation gain, duration, reviews and the
-average rating. If a GPX route has been uploaded for a trail, the page shows it on a map together
+difficulty, and see details: region, difficulty, length, elevation gain, duration, recent condition
+reports, reviews and the average rating. If a GPX route has been uploaded for a trail, the page shows it on a map together
 with an elevation profile.
 
 Logged-in users can add trails, upload a GPX route for their own trails and write one review per
-trail. They can also save trails to a personal favorites list. A trail can be edited or deleted
+trail. They can also save trails to a personal favorites list and report what they found on a
+trail (snow, ice, fallen trees, a closed hut or all clear); reports are shown for 14 days. A trail can be edited or deleted
 only by the user who created it.
 
 Administrators get an admin area: basic statistics, management of regions and difficulty levels,
@@ -61,7 +62,8 @@ TrailKeeper.Web              controllers, views, Admin area, view components, Pr
 TrailKeeper.Web.ViewModels   input/output models + validation attributes
 TrailKeeper.Services.Core    services and their interfaces, GPX parser
 TrailKeeper.Data             DbContext, entity configurations, migrations, seed
-TrailKeeper.Data.Models      Trail, Region, Difficulty, TrailTrack, Review, Favorite
+TrailKeeper.Data.Models      Trail, Region, Difficulty, TrailTrack, Review, Favorite,
+                             TrailConditionReport
 TrailKeeper.GCommon          constants shared across projects
 TrailKeeper.Services.Tests   xUnit tests for the service layer
 ```
@@ -70,7 +72,7 @@ References only point downward. Controllers know about service interfaces, not t
 
 Services: `TrailService` (CRUD, search, filtering, paging, ownership), `LookupService`,
 `RegionService` and `DifficultyService` (admin), `TrackService` and `GpxParser` (routes),
-`ReviewService`, `FavoriteService`, `UserService`, `DashboardService`. `TrailKeeperUserManager`
+`ReviewService`, `FavoriteService`, `ConditionReportService`, `UserService`, `DashboardService`. `TrailKeeperUserManager`
 gives every new account the `User` role.
 
 ## Data model
@@ -78,7 +80,8 @@ gives every new account the `User` role.
 `Trail` belongs to one `Region`, one `Difficulty` and one creator (`IdentityUser`). It has at most
 one `TrailTrack` (the uploaded GPX route) and any number of `Review`s; a review belongs to a trail
 and a user, and that pair is unique. A `Favorite` links a user and a trail; the pair is its
-composite primary key, so a trail can be saved only once per user. Regions (5) and difficulties
+composite primary key, so a trail can be saved only once per user. A `TrailConditionReport`
+belongs to a trail and a user and records one condition with an optional note. Regions (5) and difficulties
 (4) are lookup data, seeded with the initial migration and managed from the admin area afterwards.
 
 ## Notes
@@ -113,7 +116,12 @@ composite primary key, so a trail can be saved only once per user. Regions (5) a
   administrator keeps the role, and an administrator must lose the role before being blocked.
   Every change renews the user's security stamp; with a one-minute validation interval, new roles
   and blocks apply to open sessions without a new login.
-- **Reviews show only the part of the e-mail before the `@`.**
+- **Condition reports expire when they are read, not by a job.** Only reports from the last 14
+  days are shown; older rows stay in the table, so no background task is needed. A user can report
+  on a trail once every 24 hours. The condition is stored as text, so reordering the enum later
+  can't change existing data. The service gets the time from `TimeProvider`, which lets the tests
+  move the clock forward instead of waiting.
+- **Public pages show only the part of the e-mail before the `@`** (reviews and condition reports).
 - **Errors:** `/Home/Error` for exceptions and a status code page for 404 and the rest, in every
   environment.
 - **The seeded users' password hashes are constants.** `HasData` compares seed values between
@@ -128,10 +136,10 @@ dotnet test
 ```
 
 xUnit with the EF Core in-memory provider, covering the service layer: GPX parsing (valid and
-broken files, GPS noise, DTD rejection), trail search, filtering and paging, review and favorite
-rules and permissions, user management rules (with a real `UserManager` over the in-memory
+broken files, GPS noise, DTD rejection), trail search, filtering and paging, review, favorite and
+condition report rules and permissions, user management rules (with a real `UserManager` over the in-memory
 store), and the admin services. Line coverage of `TrailKeeper.Services.Core`:
-**84.3%**.
+**94.5%**.
 
 ```bash
 dotnet tool install --global dotnet-reportgenerator-globaltool
@@ -156,6 +164,8 @@ those are only verified against SQL Server.
 | `POST /Reviews/Delete/{id}` | review author or administrator |
 | `/Favorites` | authenticated, the user's saved trails |
 | `POST /Favorites/Toggle` | authenticated |
+| `POST /Conditions/Create` | authenticated |
+| `POST /Conditions/Delete/{id}` | report author or administrator |
 | `/Admin/Dashboard`, `/Admin/Regions`, `/Admin/Difficulties`, `/Admin/Users` | administrator |
 | `/Home/About` | public |
 | `/Identity/Account/Login`, `/Register` | public |
