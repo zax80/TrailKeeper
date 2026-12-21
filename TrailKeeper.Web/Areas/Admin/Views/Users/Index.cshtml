@@ -1,0 +1,133 @@
+﻿@model UserIndexViewModel
+@using TrailKeeper.Web.ViewModels.Shared
+@using static TrailKeeper.GCommon.ValidationConstants
+@{
+    ViewData["Title"] = "Users";
+
+    var routeValues = new Dictionary<string, string>();
+    if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+    {
+        routeValues["searchTerm"] = Model.SearchTerm.Trim();
+    }
+
+    var pager = new PagerViewModel
+    {
+        Page = Model.Users.Page,
+        TotalPages = Model.Users.TotalPages,
+        Area = "Admin",
+        Controller = "Users",
+        RouteValues = routeValues
+    };
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Users</h1>
+    <span class="text-muted">@Model.Users.TotalCount total</span>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-sm-8 col-lg-5">
+        <input name="searchTerm" value="@Model.SearchTerm" class="form-control"
+               placeholder="Search by e-mail" maxlength="@UserSearchTermMaxLength" />
+    </div>
+    <div class="col-auto d-flex gap-2">
+        <button type="submit" class="btn btn-success">Search</button>
+        @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Users.Items.Any())
+{
+    <div class="alert alert-info">No users match your search.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>E-mail</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th class="text-end">Trails</th>
+                    <th class="text-end">Reviews</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users.Items)
+                {
+                    <tr>
+                        <td>
+                            @user.Email
+                            @if (user.IsCurrentUser)
+                            {
+                                <span class="badge bg-secondary ms-1">you</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.IsAdministrator)
+                            {
+                                <span class="badge bg-success">Administrator</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-light text-dark border">User</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.IsLockedOut)
+                            {
+                                <span class="badge bg-danger">Blocked</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Active</span>
+                            }
+                        </td>
+                        <td class="text-end">@user.TrailsCount</td>
+                        <td class="text-end">@user.ReviewsCount</td>
+                        <td class="text-end">
+                            @if (!user.IsCurrentUser)
+                            {
+                                <div class="d-inline-flex gap-1">
+                                    <form asp-action="SetAdministrator" method="post">
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <input type="hidden" name="value" value="@(user.IsAdministrator ? "false" : "true")" />
+                                        <input type="hidden" name="searchTerm" value="@Model.SearchTerm" />
+                                        <input type="hidden" name="page" value="@Model.Users.Page" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            @(user.IsAdministrator ? "Remove admin" : "Make admin")
+                                        </button>
+                                    </form>
+
+                                    @if (!user.IsAdministrator)
+                                    {
+                                        <form asp-action="SetLocked" method="post"
+                                              onsubmit="return @(user.IsLockedOut ? "true" : "confirm('Block this account? The user will be signed out.')");">
+                                            <input type="hidden" name="id" value="@user.Id" />
+                                            <input type="hidden" name="value" value="@(user.IsLockedOut ? "false" : "true")" />
+                                            <input type="hidden" name="searchTerm" value="@Model.SearchTerm" />
+                                            <input type="hidden" name="page" value="@Model.Users.Page" />
+                                            <button type="submit"
+                                                    class="btn btn-sm @(user.IsLockedOut ? "btn-outline-success" : "btn-outline-danger")">
+                                                @(user.IsLockedOut ? "Unblock" : "Block")
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="pager" />
+}
