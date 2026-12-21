@@ -12,7 +12,8 @@ average rating. If a GPX route has been uploaded for a trail, the page shows it 
 with an elevation profile.
 
 Logged-in users can add trails, upload a GPX route for their own trails and write one review per
-trail. A trail can be edited or deleted only by the user who created it.
+trail. They can also save trails to a personal favorites list. A trail can be edited or deleted
+only by the user who created it.
 
 Administrators get an admin area: basic statistics, management of regions and difficulty levels,
 and the right to remove any review.
@@ -59,89 +60,5 @@ TrailKeeper.Web              controllers, views, Admin area, view components, Pr
 TrailKeeper.Web.ViewModels   input/output models + validation attributes
 TrailKeeper.Services.Core    services and their interfaces, GPX parser
 TrailKeeper.Data             DbContext, entity configurations, migrations, seed
-TrailKeeper.Data.Models      Trail, Region, Difficulty, TrailTrack, Review
-TrailKeeper.GCommon          constants shared across projects
-TrailKeeper.Services.Tests   xUnit tests for the service layer
-```
-
-References only point downward. Controllers know about service interfaces, not the DbContext.
-
-Services: `TrailService` (CRUD, search, filtering, paging, ownership), `LookupService`,
-`RegionService` and `DifficultyService` (admin), `TrackService` and `GpxParser` (routes),
-`ReviewService`, `DashboardService`. `TrailKeeperUserManager` gives every new account the `User`
-role.
-
-## Data model
-
-`Trail` belongs to one `Region`, one `Difficulty` and one creator (`IdentityUser`). It has at most
-one `TrailTrack` (the uploaded GPX route) and any number of `Review`s; a review belongs to a trail
-and a user, and that pair is unique. Regions (5) and difficulties (4) are lookup data, seeded with
-the initial migration and managed from the admin area afterwards.
-
-## Notes
-
-- **Delete behavior is `Restrict`** on the trail foreign keys. A region or difficulty that still
-  has trails can't be deleted by accident. A trail's route and reviews belong to it and are removed
-  together with it.
-- **Views never get entities.** Each page has its own view model; one `TrailFormViewModel` is
-  shared by Create and Edit through the `_TrailForm` partial.
-- **Validation runs on three levels.** Data annotations give client-side checks via jQuery
-  Unobtrusive Validation. The server checks again, including what a form can't express: selected
-  region and difficulty exist, names are unique, the GPX file is usable. The database has the last
-  word: unique indexes, `CHECK` constraints (rating 1-5, trail length > 0, elevation gain >= 0).
-- **Ownership is checked on GET and POST.** Hiding the Edit button isn't enough; the POST action
-  verifies the creator too and returns 403 otherwise. The admin area is protected once, by a role
-  check on its abstract base controller. The current user always comes from the authentication
-  cookie, never from the request.
-- **GPX files are parsed once, at upload.** The database keeps a simplified list of at most 1,500
-  points as JSON plus the computed distance and elevation gain, so there are no files on disk. Only
-  `.gpx` up to 2 MB is accepted, DTDs are prohibited in the XML reader, and coordinates are range
-  checked.
-- **Search and paging are one query.** The page size is fixed on the server; page number and sort
-  value from the query string are normalized, so crafted values fall back to defaults.
-- **User text is never rendered as HTML.** Razor encoding everywhere, no `Html.Raw`; multi-line
-  comments use `white-space: pre-line`. All unsafe requests need the antiforgery token (global
-  filter). Queries are LINQ only, no raw SQL.
-- **Reviews show only the part of the e-mail before the `@`.**
-- **Errors:** `/Home/Error` for exceptions and a status code page for 404 and the rest, in every
-  environment.
-- **The seeded users' password hashes are constants.** `HasData` compares seed values between
-  migrations, so generating a hash at runtime would produce a new migration every time.
-- **Request culture is fixed to `en-US`** so decimal input (`7.5`) is parsed the same way on
-  every machine.
-
-## Tests
-
-```bash
-dotnet test
-```
-
-xUnit with the EF Core in-memory provider, covering the service layer: GPX parsing (valid and
-broken files, GPS noise, DTD rejection), trail search, filtering and paging, review rules and
-permissions, and the admin services. Line coverage of `TrailKeeper.Services.Core`:
-**<LINE_COVERAGE>**.
-
-```bash
-dotnet tool install --global dotnet-reportgenerator-globaltool
-dotnet test --collect:"XPlat Code Coverage" --settings TrailKeeper.Services.Tests/coverage.runsettings
-reportgenerator -reports:"TrailKeeper.Services.Tests/TestResults/*/coverage.cobertura.xml" -targetdir:coverage-report -reporttypes:"TextSummary;Html"
-```
-
-The in-memory provider compares text case-sensitively and doesn't enforce database constraints, so
-those are only verified against SQL Server.
-
-## Pages
-
-| Route | Access |
-| --- | --- |
-| `/` | public, latest 3 trails |
-| `/Trails`, `/Trails/Details/{id}` | public (search, filters, sorting and paging through the query string) |
-| `/Trails/Create` | authenticated |
-| `/Trails/Edit/{id}`, `/Trails/Delete/{id}` | trail creator |
-| `/Tracks/Points?trailId={id}` | public, route points as JSON for the map |
-| `POST /Tracks/Upload`, `POST /Tracks/Delete` | trail creator or administrator |
-| `POST /Reviews/Create` | authenticated |
-| `POST /Reviews/Delete/{id}` | review author or administrator |
-| `/Admin/Dashboard`, `/Admin/Regions`, `/Admin/Difficulties` | administrator |
-| `/Home/About` | public |
-| `/Identity/Account/Login`, `/Register` | public |
+TrailKeeper.Data.Models      Trail, Region, Difficulty, TrailTrack, Review, Favorite
+TrailKeeper.GCommon          constants shared across
