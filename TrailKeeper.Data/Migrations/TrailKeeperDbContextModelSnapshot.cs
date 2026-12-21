@@ -645,6 +645,42 @@ namespace TrailKeeper.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TrailKeeper.Data.Models.TrailConditionReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Condition")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("ReportedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TrailId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TrailId", "ReportedOn");
+
+                    b.ToTable("TrailConditionReports");
+                });
+
             modelBuilder.Entity("TrailKeeper.Data.Models.TrailTrack", b =>
                 {
                     b.Property<int>("Id")
@@ -801,6 +837,25 @@ namespace TrailKeeper.Data.Migrations
                     b.Navigation("Region");
                 });
 
+            modelBuilder.Entity("TrailKeeper.Data.Models.TrailConditionReport", b =>
+                {
+                    b.HasOne("TrailKeeper.Data.Models.Trail", "Trail")
+                        .WithMany("ConditionReports")
+                        .HasForeignKey("TrailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Trail");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("TrailKeeper.Data.Models.TrailTrack", b =>
                 {
                     b.HasOne("TrailKeeper.Data.Models.Trail", "Trail")
@@ -824,6 +879,8 @@ namespace TrailKeeper.Data.Migrations
 
             modelBuilder.Entity("TrailKeeper.Data.Models.Trail", b =>
                 {
+                    b.Navigation("ConditionReports");
+
                     b.Navigation("Favorites");
 
                     b.Navigation("Reviews");

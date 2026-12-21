@@ -23,6 +23,8 @@ public class TrailKeeperDbContext : IdentityDbContext
 
     public DbSet<Favorite> Favorites { get; set; } = null!;
 
+    public DbSet<TrailConditionReport> TrailConditionReports { get; set; } = null!;
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

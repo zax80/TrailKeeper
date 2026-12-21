@@ -10,4 +10,6 @@ public static class ApplicationConstants
 
     public const string AdministratorRoleId = "2d07826f-c194-45b7-9033-7e8b481f86d0";
     public const string UserRoleId = "eb4d0ea2-0748-4606-a396-214c7700a034";
+
+    public const int ConditionReportLifetimeDays = 14;
 }

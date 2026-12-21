@@ -40,4 +40,5 @@ public static class ValidationConstants
 
     public const int TrailSearchTermMaxLength = 100;
     public const int UserSearchTermMaxLength = 256;
+    public const int ConditionNoteMaxLength = 300;
 }
