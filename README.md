@@ -16,7 +16,7 @@ trail. They can also save trails to a personal favorites list. A trail can be ed
 only by the user who created it.
 
 Administrators get an admin area: basic statistics, management of regions and difficulty levels,
-and the right to remove any review.
+and the right to edit or delete any trail and to remove any review.
 
 ## Running locally
 
@@ -92,7 +92,7 @@ composite primary key, so a trail can be saved only once per user. Regions (5) a
   region and difficulty exist, names are unique, the GPX file is usable. The database has the last
   word: unique indexes, `CHECK` constraints (rating 1-5, trail length > 0, elevation gain >= 0).
 - **Ownership is checked on GET and POST.** Hiding the Edit button isn't enough; the POST action
-  verifies the creator too and returns 403 otherwise. The admin area is protected once, by a role
+  verifies the creator too and returns 403 otherwise. Administrators pass the same check for every trail. The admin area is protected once, by a role
   check on its abstract base controller. The current user always comes from the authentication
   cookie, never from the request.
 - **GPX files are parsed once, at upload.** The database keeps a simplified list of at most 1,500
@@ -142,7 +142,7 @@ those are only verified against SQL Server.
 | `/` | public, latest 3 trails |
 | `/Trails`, `/Trails/Details/{id}` | public (search, filters, sorting and paging through the query string) |
 | `/Trails/Create` | authenticated |
-| `/Trails/Edit/{id}`, `/Trails/Delete/{id}` | trail creator |
+| `/Trails/Edit/{id}`, `/Trails/Delete/{id}` | trail creator or administrator |
 | `/Tracks/Points?trailId={id}` | public, route points as JSON for the map |
 | `POST /Tracks/Upload`, `POST /Tracks/Delete` | trail creator or administrator |
 | `POST /Reviews/Create` | authenticated |

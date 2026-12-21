@@ -27,4 +27,6 @@ public class TrailDetailsViewModel
     public string? CreatorId { get; set; }
 
     public string CreatorName { get; set; } = null!;
+
+    public bool CanManage { get; set; }
 }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TrailKeeper.Services.Core.Contracts;
 using TrailKeeper.Web.ViewModels.Trails;
+using TrailKeeper.Web.Infrastructure;
 
 namespace TrailKeeper.Web.Controllers;
 
@@ -41,6 +42,9 @@ public class TrailsController : Controller
             return NotFound();
         }
 
+        model.CanManage = User.Identity?.IsAuthenticated == true
+            && await trailService.CanManageAsync(User, id);
+
         return View(model);
     }
 
@@ -76,7 +80,7 @@ public class TrailsController : Controller
             return NotFound();
         }
 
-        if (!await trailService.IsCreatorAsync(id, GetUserId()))
+        if (!await trailService.CanManageAsync(User, id))
         {
             return Forbid();
         }
@@ -89,7 +93,7 @@ public class TrailsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, TrailFormViewModel model)
     {
-        if (!await trailService.IsCreatorAsync(id, GetUserId()))
+        if (!await trailService.CanManageAsync(User, id))
         {
             return Forbid();
         }
@@ -120,7 +124,7 @@ public class TrailsController : Controller
             return NotFound();
         }
 
-        if (!await trailService.IsCreatorAsync(id, GetUserId()))
+        if (!await trailService.CanManageAsync(User, id))
         {
             return Forbid();
         }
@@ -133,7 +137,7 @@ public class TrailsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        if (!await trailService.IsCreatorAsync(id, GetUserId()))
+        if (!await trailService.CanManageAsync(User, id))
         {
             return Forbid();
         }

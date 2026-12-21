@@ -41,7 +41,7 @@
         @await Component.InvokeAsync("ReviewSection", new { trailId = Model.Id })
     </div>
     <div class="card-footer bg-transparent d-flex gap-2">
-        @if (Model.CreatorId != null && Model.CreatorId == User.FindFirstValue(ClaimTypes.NameIdentifier))
+        @if (Model.CanManage)
         {
             <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
             <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
