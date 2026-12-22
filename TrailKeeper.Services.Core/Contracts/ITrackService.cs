@@ -14,4 +14,6 @@ public interface ITrackService
     Task<bool> SaveAsync(int trailId, string fileName, Stream content);
 
     Task<bool> DeleteAsync(int trailId);
+
+    Task<TrackPoint?> GetStartPointAsync(int trailId);
 }

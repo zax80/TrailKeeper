@@ -108,4 +108,28 @@ public class TrackService : ITrackService
 
         return JsonSerializer.Serialize(compact);
     }
+
+    public async Task<TrackPoint?> GetStartPointAsync(int trailId)
+    {
+        string? pointsJson = await GetPointsJsonAsync(trailId);
+        if (pointsJson == null)
+        {
+            return null;
+        }
+
+        using JsonDocument document = JsonDocument.Parse(pointsJson);
+        JsonElement points = document.RootElement;
+
+        if (points.GetArrayLength() == 0)
+        {
+            return null;
+        }
+
+        JsonElement first = points[0];
+        double? elevation = first.GetArrayLength() > 2 && first[2].ValueKind == JsonValueKind.Number
+            ? first[2].GetDouble()
+            : null;
+
+        return new TrackPoint(first[0].GetDouble(), first[1].GetDouble(), elevation);
+    }
 }
