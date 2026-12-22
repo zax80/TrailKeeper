@@ -1,0 +1,26 @@
+﻿@model TrailKeeper.Web.ViewModels.Hikes.HikeButtonViewModel
+
+@if (Model.IsAuthenticated)
+{
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <form asp-controller="Hikes" asp-action="Log" asp-route-trailId="@Model.TrailId" method="post"
+              class="d-flex align-items-center gap-2">
+            <label for="hikedOn" class="visually-hidden">Date of the hike</label>
+            <input type="date" id="hikedOn" name="HikedOn" required
+                   value="@Model.Today.ToString("yyyy-MM-dd")"
+                   max="@Model.Today.AddDays(1).ToString("yyyy-MM-dd")"
+                   min="1950-01-01"
+                   class="form-control form-control-sm w-auto" />
+            <button type="submit" class="btn btn-sm btn-outline-success">✓ I hiked this</button>
+        </form>
+
+        @if (Model.TimesHiked > 0)
+        {
+            <small class="text-muted">
+                You've hiked it @(Model.TimesHiked == 1 ? "once" : $"{Model.TimesHiked} times"),
+                last on @Model.LastHikedOn!.Value.ToString("dd.MM.yyyy").
+                <a asp-controller="Hikes" asp-action="Index">My hikes</a>
+            </small>
+        }
+    </div>
+}

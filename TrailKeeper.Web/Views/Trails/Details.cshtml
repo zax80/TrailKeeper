@@ -24,6 +24,9 @@
         <div class="mb-3">
             @await Component.InvokeAsync("FavoriteButton", new { trailId = Model.Id })
         </div>
+        <div class="mb-3">
+            @await Component.InvokeAsync("HikeButton", new { trailId = Model.Id })
+        </div>
         <p>@Model.Description</p>
 
         <dl class="row mb-0">

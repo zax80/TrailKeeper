@@ -1,0 +1,102 @@
+﻿@model TrailKeeper.Web.ViewModels.Hikes.MyHikesViewModel
+@{
+    ViewData["Title"] = "My hikes";
+}
+
+@functions {
+    private static string Km(decimal km) => km.ToString("#,0.#");
+}
+
+<h1 class="h3 mb-4">My hikes</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">All time</h2>
+                <div class="row text-center">
+                    <div class="col"><div class="fs-4 fw-semibold">@Model.AllTime.Hikes</div><small class="text-muted">hikes</small></div>
+                    <div class="col"><div class="fs-4 fw-semibold">@Model.AllTime.DistinctTrails</div><small class="text-muted">trails</small></div>
+                    <div class="col"><div class="fs-4 fw-semibold">@Km(Model.AllTime.DistanceKm)</div><small class="text-muted">km</small></div>
+                    <div class="col"><div class="fs-4 fw-semibold">@Model.AllTime.AscentM.ToString("#,0")</div><small class="text-muted">m up</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">In @Model.Year</h2>
+                <div class="row text-center">
+                    <div class="col"><div class="fs-4 fw-semibold">@Model.ThisYear.Hikes</div><small class="text-muted">hikes</small></div>
+                    <div class="col"><div class="fs-4 fw-semibold">@Model.ThisYear.DistinctTrails</div><small class="text-muted">trails</small></div>
+                    <div class="col"><div class="fs-4 fw-semibold">@Km(Model.ThisYear.DistanceKm)</div><small class="text-muted">km</small></div>
+                    <div class="col"><div class="fs-4 fw-semibold">@Model.ThisYear.AscentM.ToString("#,0")</div><small class="text-muted">m up</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Milestones</h2>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-3 mb-4">
+    @foreach (var milestone in Model.Milestones)
+    {
+        <div class="col">
+            <div class="card h-100 @(milestone.IsAchieved ? "border-success" : "opacity-75")">
+                <div class="card-body">
+                    <div class="fw-semibold">
+                        @(milestone.IsAchieved ? "🏅" : "○") @milestone.Title
+                    </div>
+                    <div class="small text-muted">@milestone.Description</div>
+                    <div class="small mt-2 @(milestone.IsAchieved ? "text-success" : "")">@milestone.Progress</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<h2 class="h5 mb-3">Log</h2>
+
+@if (!Model.Hikes.Any())
+{
+    <div class="alert alert-info">
+        Your log is empty. Open a trail you've walked and use <strong>✓ I hiked this</strong>.
+        <a asp-controller="Trails" asp-action="Index">Browse the trails</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Trail</th>
+                    <th>Region</th>
+                    <th class="text-end">Distance</th>
+                    <th class="text-end">Ascent</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hike in Model.Hikes)
+                {
+                    <tr>
+                        <td>@hike.HikedOn.ToString("dd.MM.yyyy")</td>
+                        <td><a asp-controller="Trails" asp-action="Details" asp-route-id="@hike.TrailId">@hike.TrailName</a></td>
+                        <td>@hike.RegionName</td>
+                        <td class="text-end">@Km(hike.LengthKm) km</td>
+                        <td class="text-end">@hike.ElevationGainM m</td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@hike.Id" method="post"
+                                  onsubmit="return confirm('Remove this hike from your log?');">
+                                <button type="submit" class="btn btn-sm btn-link text-danger p-0">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
