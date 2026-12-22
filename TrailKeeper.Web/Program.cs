@@ -45,6 +45,7 @@ builder.Services.AddHttpClient<IWeatherService, WeatherService>(client =>
     client.BaseAddress = new Uri(builder.Configuration["OpenMeteo:BaseUrl"] ?? "https://api.open-meteo.com/");
     client.Timeout = TimeSpan.FromSeconds(5);
 });
+builder.Services.AddScoped<IHikeService, HikeService>();
 
 // Role changes and blocked accounts take effect within a minute instead of the default 30.
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
