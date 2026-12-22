@@ -26,6 +26,10 @@
         })
         .then(points => {
             drawRoute(points);
+            if (window.TrailKeeper && window.TrailKeeper.enableRoutePosition) {
+                const totalKm = profileContainer ? Number(profileContainer.dataset.distanceKm) : 0;
+                window.TrailKeeper.enableRoutePosition(map, points, totalKm);
+            }
 
             try {
                 drawProfile(points);
