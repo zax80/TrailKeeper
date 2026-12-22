@@ -29,4 +29,6 @@ public class TrailDetailsViewModel
     public string CreatorName { get; set; } = null!;
 
     public bool CanManage { get; set; }
+
+    public decimal EstimatedDurationHours { get; set; }
 }

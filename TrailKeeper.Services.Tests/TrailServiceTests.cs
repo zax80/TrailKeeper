@@ -71,6 +71,7 @@ public class TrailServiceTests
         Assert.Equal("Pirin", details.RegionName);
         Assert.Equal("Hard", details.DifficultyName);
         Assert.Equal("hiker@example.com", details.CreatorName);
+        Assert.Equal(70, (int)Math.Round(details.EstimatedDurationHours * 60));
     }
 
     [Fact]

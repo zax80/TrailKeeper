@@ -1,6 +1,17 @@
 ﻿@model TrailDetailsViewModel
 @{
     ViewData["Title"] = Model.Name;
+
+    @functions {
+        private static string FormatHours(decimal hours)
+        {
+            int totalMinutes = (int)Math.Round(hours * 60);
+            int h = totalMinutes / 60;
+            int m = totalMinutes % 60;
+
+            return m == 0 ? $"{h} h" : h == 0 ? $"{m} min" : $"{h} h {m} min";
+        }
+    }
 }
 
 <div class="card shadow-sm">
@@ -26,7 +37,13 @@
             <dd class="col-sm-8">@Model.ElevationGainM m</dd>
 
             <dt class="col-sm-4">Duration</dt>
-            <dd class="col-sm-8">@Model.DurationHours.ToString("0.0") h</dd>
+            <dd class="col-sm-8">
+                @Model.DurationHours.ToString("0.0") h
+                <div class="small text-muted">
+                    Estimated walking time: @FormatHours(Model.EstimatedDurationHours)
+                    (Naismith's rule, without breaks)
+                </div>
+            </dd>
 
             <dt class="col-sm-4">Route type</dt>
             <dd class="col-sm-8">@(Model.IsLoop ? "Loop" : "One way")</dd>

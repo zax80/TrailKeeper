@@ -43,7 +43,7 @@ public class TrailService : ITrailService
 
     public async Task<TrailDetailsViewModel?> GetDetailsAsync(int id)
     {
-        return await dbContext.Trails
+        TrailDetailsViewModel? details = await dbContext.Trails
             .AsNoTracking()
             .Where(t => t.Id == id)
             .Select(t => new TrailDetailsViewModel
@@ -63,6 +63,13 @@ public class TrailService : ITrailService
                 CreatorName = t.Creator != null ? t.Creator.UserName! : "Unknown"
             })
             .FirstOrDefaultAsync();
+
+        if (details != null)
+        {
+            details.EstimatedDurationHours = HikingTime.EstimateHours(details.LengthKm, details.ElevationGainM);
+        }
+
+        return details;
     }
 
     public async Task<TrailFormViewModel?> GetForEditAsync(int id)
