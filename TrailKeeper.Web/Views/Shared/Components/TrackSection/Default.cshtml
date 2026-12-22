@@ -20,7 +20,11 @@
                 <dd class="col-sm-9">@Model.Track.ElevationGainM m</dd>
 
                 <dt class="col-sm-3">File</dt>
-                <dd class="col-sm-9">@Model.Track.FileName (@Model.Track.PointsCount points)</dd>
+                <dd class="col-sm-9">
+                    @Model.Track.FileName (@Model.Track.PointsCount points)
+                    <a class="btn btn-sm btn-outline-secondary ms-2"
+                       asp-controller="Tracks" asp-action="Download" asp-route-trailId="@Model.TrailId">Download GPX</a>
+                </dd>
             </dl>
 
             <div id="weather-forecast" data-url="@Url.Action("Forecast", "Weather", new { trailId = Model.TrailId })">

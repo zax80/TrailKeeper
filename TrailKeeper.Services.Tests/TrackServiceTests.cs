@@ -178,4 +178,37 @@ public class TrackServiceTests
 
         Assert.Null(await service.GetStartPointAsync(trailId));
     }
+
+    [Fact]
+    public async Task GetGpxFileAsync_ReturnsAFileThatParsesBackToTheSameRoute()
+    {
+        var (context, service, trailId) = await CreateSutAsync();
+        using var db = context;
+        using (var upload = GpxSamples.ToStream(GpxSamples.ValidRoute()))
+        {
+            await service.SaveAsync(trailId, "route.gpx", upload);
+        }
+
+        var file = await service.GetGpxFileAsync(trailId);
+
+        Assert.NotNull(file);
+        Assert.Equal("route.gpx", file!.FileName);
+
+        using var downloaded = new MemoryStream(file.Content);
+        var parsed = new GpxParser().Parse(downloaded);
+
+        Assert.Equal(3, parsed.Points.Count);
+        Assert.Equal(42.0, parsed.Points[0].Latitude, 6);
+        Assert.Equal(1000.0, parsed.Points[0].Elevation);
+        Assert.Equal(30, parsed.ElevationGainM);
+    }
+
+    [Fact]
+    public async Task GetGpxFileAsync_ReturnsNullWhenThereIsNoTrack()
+    {
+        var (context, service, trailId) = await CreateSutAsync();
+        using var db = context;
+
+        Assert.Null(await service.GetGpxFileAsync(trailId));
+    }
 }

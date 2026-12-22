@@ -132,4 +132,31 @@ public class TrackService : ITrackService
 
         return new TrackPoint(first[0].GetDouble(), first[1].GetDouble(), elevation);
     }
+
+    public async Task<TrackFile?> GetGpxFileAsync(int trailId)
+    {
+        var track = await dbContext.TrailTracks
+            .AsNoTracking()
+            .Where(t => t.TrailId == trailId)
+            .Select(t => new { t.FileName, t.PointsJson, TrailName = t.Trail.Name })
+            .FirstOrDefaultAsync();
+
+        if (track == null)
+        {
+            return null;
+        }
+
+        byte[] content = GpxWriter.Write(track.TrailName, DeserializePoints(track.PointsJson));
+
+        return new TrackFile(track.FileName, content);
+    }
+
+    private static IEnumerable<TrackPoint> DeserializePoints(string pointsJson)
+    {
+        double?[][] points = JsonSerializer.Deserialize<double?[][]>(pointsJson) ?? Array.Empty<double?[]>();
+
+        return points
+            .Where(p => p.Length >= 2 && p[0].HasValue && p[1].HasValue)
+            .Select(p => new TrackPoint(p[0]!.Value, p[1]!.Value, p.Length > 2 ? p[2] : null));
+    }
 }

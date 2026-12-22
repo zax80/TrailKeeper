@@ -112,4 +112,17 @@ public class TracksController : Controller
     {
         return RedirectToAction("Details", "Trails", new { id = trailId });
     }
+
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<IActionResult> Download(int trailId)
+    {
+        TrackFile? file = await trackService.GetGpxFileAsync(trailId);
+        if (file == null)
+        {
+            return NotFound();
+        }
+
+        return File(file.Content, "application/gpx+xml", file.FileName);
+    }
 }

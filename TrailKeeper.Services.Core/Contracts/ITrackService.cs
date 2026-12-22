@@ -16,4 +16,6 @@ public interface ITrackService
     Task<bool> DeleteAsync(int trailId);
 
     Task<TrackPoint?> GetStartPointAsync(int trailId);
+
+    Task<TrackFile?> GetGpxFileAsync(int trailId);
 }
