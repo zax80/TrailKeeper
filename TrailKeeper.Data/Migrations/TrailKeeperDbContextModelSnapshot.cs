@@ -708,6 +708,15 @@ namespace TrailKeeper.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<double?>("StartElevation")
+                        .HasColumnType("float");
+
+                    b.Property<double>("StartLatitude")
+                        .HasColumnType("float");
+
+                    b.Property<double>("StartLongitude")
+                        .HasColumnType("float");
+
                     b.Property<int>("TrailId")
                         .HasColumnType("int");
 

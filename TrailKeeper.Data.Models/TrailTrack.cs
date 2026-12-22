@@ -8,6 +8,12 @@ public class TrailTrack
 
     public Trail Trail { get; set; } = null!;
 
+    public double StartLatitude { get; set; }
+
+    public double StartLongitude { get; set; }
+
+    public double? StartElevation { get; set; }
+
     public string FileName { get; set; } = null!;
 
     // Compact JSON array of [latitude, longitude, elevation] triples.

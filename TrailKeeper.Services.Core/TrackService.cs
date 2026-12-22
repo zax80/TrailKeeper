@@ -66,6 +66,10 @@ public class TrackService : ITrackService
         track.PointsCount = parsed.Points.Count;
         track.DistanceKm = parsed.DistanceKm;
         track.ElevationGainM = parsed.ElevationGainM;
+        TrackPoint start = parsed.Points[0];
+        track.StartLatitude = start.Latitude;
+        track.StartLongitude = start.Longitude;
+        track.StartElevation = start.Elevation;
         track.UploadedOn = DateTime.UtcNow;
 
         await dbContext.SaveChangesAsync();
@@ -111,26 +115,11 @@ public class TrackService : ITrackService
 
     public async Task<TrackPoint?> GetStartPointAsync(int trailId)
     {
-        string? pointsJson = await GetPointsJsonAsync(trailId);
-        if (pointsJson == null)
-        {
-            return null;
-        }
-
-        using JsonDocument document = JsonDocument.Parse(pointsJson);
-        JsonElement points = document.RootElement;
-
-        if (points.GetArrayLength() == 0)
-        {
-            return null;
-        }
-
-        JsonElement first = points[0];
-        double? elevation = first.GetArrayLength() > 2 && first[2].ValueKind == JsonValueKind.Number
-            ? first[2].GetDouble()
-            : null;
-
-        return new TrackPoint(first[0].GetDouble(), first[1].GetDouble(), elevation);
+        return await dbContext.TrailTracks
+            .AsNoTracking()
+            .Where(t => t.TrailId == trailId)
+            .Select(t => new TrackPoint(t.StartLatitude, t.StartLongitude, t.StartElevation))
+            .FirstOrDefaultAsync();
     }
 
     public async Task<TrackFile?> GetGpxFileAsync(int trailId)

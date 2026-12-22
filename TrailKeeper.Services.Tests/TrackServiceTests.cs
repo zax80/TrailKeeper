@@ -211,4 +211,19 @@ public class TrackServiceTests
 
         Assert.Null(await service.GetGpxFileAsync(trailId));
     }
+
+    [Fact]
+    public async Task SaveAsync_StoresTheStartPoint()
+    {
+        var (context, service, trailId) = await CreateSutAsync();
+        using var db = context;
+        using var stream = GpxSamples.ToStream(GpxSamples.ValidRoute());
+
+        await service.SaveAsync(trailId, "route.gpx", stream);
+
+        var track = await context.TrailTracks.SingleAsync();
+        Assert.Equal(42.0, track.StartLatitude, 6);
+        Assert.Equal(23.0, track.StartLongitude, 6);
+        Assert.Equal(1000.0, track.StartElevation);
+    }
 }
