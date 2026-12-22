@@ -1,0 +1,51 @@
+﻿@model TrailMapViewModel
+@{
+    ViewData["Title"] = "Trail map";
+
+    var filters = new TrailFiltersViewModel
+    {
+        Query = Model.Query,
+        Regions = Model.Regions,
+        Difficulties = Model.Difficulties,
+        Action = "Map",
+        ShowSorting = false
+    };
+
+    var markers = Model.Markers.Select(m => new
+    {
+        m.Name,
+        m.RegionName,
+        m.DifficultyName,
+        m.DifficultyLevel,
+        LengthKm = m.LengthKm.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture),
+        m.Latitude,
+        m.Longitude,
+        Url = Url.Action("Details", "Trails", new { id = m.Id })
+    });
+}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<div class="d-flex justify-content-between align-items-center mb-4 gap-2 flex-wrap">
+    <h1 class="h3 mb-0">Trail map</h1>
+    <partial name="_ViewSwitcher" model="Model.Query" />
+</div>
+
+<partial name="_TrailFilters" model="filters" />
+
+<p class="text-muted">
+    @Model.Markers.Count @(Model.Markers.Count == 1 ? "trail" : "trails") on the map
+    @if (Model.TrailsWithoutRoute > 0)
+    {
+        <span>· @Model.TrailsWithoutRoute without an uploaded route (<a asp-action="Index" asp-all-route-data="Model.Query.ToRouteValues()">see the list</a>)</span>
+    }
+</p>
+
+<div id="trails-map" class="trails-map rounded border"></div>
+
+<script type="application/json" id="trail-markers">@Json.Serialize(markers)</script>
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="~/js/trails-map.js" asp-append-version="true"></script>
+}

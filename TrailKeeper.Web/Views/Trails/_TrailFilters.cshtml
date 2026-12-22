@@ -1,0 +1,55 @@
+﻿@model TrailFiltersViewModel
+@using static TrailKeeper.GCommon.ValidationConstants
+@{
+    var query = Model.Query;
+    var sortingItems = new SelectList(
+        Html.GetEnumSelectList<TrailSorting>(), "Value", "Text", ((int)query.Sorting).ToString());
+}
+
+<form method="get" asp-action="@Model.Action" class="card card-body shadow-sm mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-4">
+            <label for="searchTerm" class="form-label">Search</label>
+            <input id="searchTerm" name="searchTerm" value="@query.SearchTerm" class="form-control"
+                   placeholder="Name, start point or region" maxlength="@TrailSearchTermMaxLength" />
+        </div>
+
+        <div class="col-md-4 col-lg-2">
+            <label for="regionId" class="form-label">Region</label>
+            <select id="regionId" name="regionId" class="form-select">
+                <option value="">All regions</option>
+                @foreach (var region in Model.Regions)
+                {
+                    <option value="@region.Id" selected="@(query.RegionId == region.Id)">@region.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 col-lg-2">
+            <label for="difficultyId" class="form-label">Difficulty</label>
+            <select id="difficultyId" name="difficultyId" class="form-select">
+                <option value="">All levels</option>
+                @foreach (var difficulty in Model.Difficulties)
+                {
+                    <option value="@difficulty.Id" selected="@(query.DifficultyId == difficulty.Id)">@difficulty.Name</option>
+                }
+            </select>
+        </div>
+
+        @if (Model.ShowSorting)
+        {
+            <div class="col-md-4 col-lg-2">
+                <label for="sorting" class="form-label">Sort by</label>
+                <select id="sorting" name="sorting" class="form-select" asp-items="sortingItems"></select>
+            </div>
+        }
+
+        <div class="col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-success">Search</button>
+            @if (Model.IsFiltered)
+            {
+                <a class="btn btn-outline-secondary" asp-action="@Model.Action">Clear</a>
+            }
+        </div>
+    </div>
+</form>

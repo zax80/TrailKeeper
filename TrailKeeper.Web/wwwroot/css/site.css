@@ -77,3 +77,8 @@ body {
 .review-comment {
     white-space: pre-line;
 }
+
+.trails-map {
+    height: 65vh;
+    min-height: 380px;
+}

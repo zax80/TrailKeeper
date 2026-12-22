@@ -1,0 +1,12 @@
+﻿@model TrailQueryViewModel
+@{
+    string current = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+    var routeValues = Model.ToRouteValues();
+}
+
+<div class="btn-group" role="group" aria-label="View">
+    <a class="btn btn-outline-secondary @(current == "Index" ? "active" : "")"
+       asp-action="Index" asp-all-route-data="routeValues">List</a>
+    <a class="btn btn-outline-secondary @(current == "Map" ? "active" : "")"
+       asp-action="Map" asp-all-route-data="routeValues">Map</a>
+</div>

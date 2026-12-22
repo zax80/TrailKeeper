@@ -173,4 +173,14 @@ public class TrailsController : Controller
             ModelState.AddModelError(nameof(model.DifficultyId), "Selected difficulty does not exist.");
         }
     }
+
+    [AllowAnonymous]
+    public async Task<IActionResult> Map([FromQuery] TrailQueryViewModel query)
+    {
+        TrailMapViewModel model = await trailService.GetMapAsync(query);
+        model.Regions = await lookupService.GetRegionsAsync();
+        model.Difficulties = await lookupService.GetDifficultiesAsync();
+
+        return View(model);
+    }
 }
