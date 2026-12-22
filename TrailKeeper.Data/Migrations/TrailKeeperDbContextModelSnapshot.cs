@@ -286,6 +286,37 @@ namespace TrailKeeper.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("TrailKeeper.Data.Models.CompletedHike", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly>("HikedOn")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TrailId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrailId");
+
+                    b.HasIndex("UserId", "TrailId", "HikedOn")
+                        .IsUnique();
+
+                    b.ToTable("CompletedHikes");
+                });
+
             modelBuilder.Entity("TrailKeeper.Data.Models.Difficulty", b =>
                 {
                     b.Property<int>("Id")
@@ -782,6 +813,25 @@ namespace TrailKeeper.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TrailKeeper.Data.Models.CompletedHike", b =>
+                {
+                    b.HasOne("TrailKeeper.Data.Models.Trail", "Trail")
+                        .WithMany("CompletedHikes")
+                        .HasForeignKey("TrailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Trail");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("TrailKeeper.Data.Models.Favorite", b =>
                 {
                     b.HasOne("TrailKeeper.Data.Models.Trail", "Trail")
@@ -888,6 +938,8 @@ namespace TrailKeeper.Data.Migrations
 
             modelBuilder.Entity("TrailKeeper.Data.Models.Trail", b =>
                 {
+                    b.Navigation("CompletedHikes");
+
                     b.Navigation("ConditionReports");
 
                     b.Navigation("Favorites");

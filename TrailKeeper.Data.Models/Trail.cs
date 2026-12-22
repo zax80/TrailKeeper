@@ -42,4 +42,6 @@ public class Trail
     public ICollection<Favorite> Favorites { get; set; } = new HashSet<Favorite>();
 
     public ICollection<TrailConditionReport> ConditionReports { get; set; } = new HashSet<TrailConditionReport>();
+
+    public ICollection<CompletedHike> CompletedHikes { get; set; } = new HashSet<CompletedHike>();
 }
