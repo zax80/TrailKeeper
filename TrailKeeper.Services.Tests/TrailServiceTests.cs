@@ -320,4 +320,57 @@ public class TrailServiceTests
         Assert.Equal(1, result.Page);
         Assert.Equal(1, result.TotalPages);
     }
+
+    private static void AddTrack(TrailKeeperDbContext context, int trailId, double latitude, double longitude)
+    {
+        context.TrailTracks.Add(new TrailTrack
+        {
+            TrailId = trailId,
+            FileName = "route.gpx",
+            PointsJson = "[]",
+            StartLatitude = latitude,
+            StartLongitude = longitude,
+            UploadedOn = DateTime.UtcNow
+        });
+        context.SaveChanges();
+    }
+
+    [Fact]
+    public async Task GetMapAsync_ReturnsMarkersOnlyForTrailsWithARoute()
+    {
+        using var context = CreateContext();
+        await AddSearchableTrailsAsync(context);
+        int musalaId = context.Trails.Single(t => t.Name == "Musala Peak").Id;
+        AddTrack(context, musalaId, 42.18, 23.58);
+        var service = new TrailService(context);
+
+        var map = await service.GetMapAsync(new TrailQueryViewModel());
+
+        var marker = Assert.Single(map.Markers);
+        Assert.Equal("Musala Peak", marker.Name);
+        Assert.Equal("Rila", marker.RegionName);
+        Assert.Equal(1, marker.DifficultyLevel);
+        Assert.Equal(42.18, marker.Latitude);
+        Assert.Equal(1, map.TrailsWithoutRoute);
+    }
+
+    [Fact]
+    public async Task GetMapAsync_AppliesTheSameFiltersAsTheList()
+    {
+        using var context = CreateContext();
+        await AddSearchableTrailsAsync(context);
+        foreach (var trail in context.Trails.ToList())
+        {
+            AddTrack(context, trail.Id, 42.0, 23.0);
+        }
+
+        var service = new TrailService(context);
+
+        var byRegion = await service.GetMapAsync(new TrailQueryViewModel { RegionId = 2 });
+        var bySearch = await service.GetMapAsync(new TrailQueryViewModel { SearchTerm = "Borovets" });
+
+        Assert.Equal("Vihren Peak", Assert.Single(byRegion.Markers).Name);
+        Assert.Equal("Musala Peak", Assert.Single(bySearch.Markers).Name);
+        Assert.Equal(0, byRegion.TrailsWithoutRoute);
+    }
 }

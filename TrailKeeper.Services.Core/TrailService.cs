@@ -160,26 +160,7 @@ public class TrailService : ITrailService
 
     public async Task<PagedResult<TrailListItemViewModel>> GetPagedAsync(TrailQueryViewModel query)
     {
-        IQueryable<Trail> trails = dbContext.Trails.AsNoTracking();
-
-        string? term = NormalizeSearchTerm(query.SearchTerm);
-        if (term != null)
-        {
-            trails = trails.Where(t =>
-                t.Name.Contains(term) ||
-                t.StartPoint.Contains(term) ||
-                t.Region.Name.Contains(term));
-        }
-
-        if (query.RegionId.HasValue)
-        {
-            trails = trails.Where(t => t.RegionId == query.RegionId.Value);
-        }
-
-        if (query.DifficultyId.HasValue)
-        {
-            trails = trails.Where(t => t.DifficultyId == query.DifficultyId.Value);
-        }
+        IQueryable<Trail> trails = ApplyFilters(dbContext.Trails.AsNoTracking(), query);
 
         trails = ApplySorting(trails, query.Sorting);
 
@@ -190,7 +171,7 @@ public class TrailService : ITrailService
         List<TrailListItemViewModel> items = await trails
             .Skip((page - 1) * PageSize)
             .Take(PageSize)
-            .Select(ListItemProjection)
+            .Select(TrailProjections.ListItem)
             .ToListAsync();
 
         return new PagedResult<TrailListItemViewModel>
@@ -199,6 +180,34 @@ public class TrailService : ITrailService
             Page = page,
             PageSize = PageSize,
             TotalCount = totalCount
+        };
+    }
+
+    public async Task<TrailMapViewModel> GetMapAsync(TrailQueryViewModel query)
+    {
+        IQueryable<Trail> trails = ApplyFilters(dbContext.Trails.AsNoTracking(), query);
+
+        List<TrailMapMarkerViewModel> markers = await trails
+            .Where(t => t.Track != null)
+            .OrderBy(t => t.Name)
+            .Select(t => new TrailMapMarkerViewModel
+            {
+                Id = t.Id,
+                Name = t.Name,
+                RegionName = t.Region.Name,
+                DifficultyName = t.Difficulty.Name,
+                DifficultyLevel = t.Difficulty.Level,
+                LengthKm = t.LengthKm,
+                Latitude = t.Track!.StartLatitude,
+                Longitude = t.Track.StartLongitude
+            })
+            .ToListAsync();
+
+        return new TrailMapViewModel
+        {
+            Query = query,
+            Markers = markers,
+            TrailsWithoutRoute = await trails.CountAsync(t => t.Track == null)
         };
     }
 
@@ -225,5 +234,28 @@ public class TrailService : ITrailService
         string term = searchTerm.Trim();
 
         return term.Length > TrailSearchTermMaxLength ? term[..TrailSearchTermMaxLength] : term;
+    }
+    private static IQueryable<Trail> ApplyFilters(IQueryable<Trail> trails, TrailQueryViewModel query)
+    {
+        string? term = NormalizeSearchTerm(query.SearchTerm);
+        if (term != null)
+        {
+            trails = trails.Where(t =>
+                t.Name.Contains(term) ||
+                t.StartPoint.Contains(term) ||
+                t.Region.Name.Contains(term));
+        }
+
+        if (query.RegionId.HasValue)
+        {
+            trails = trails.Where(t => t.RegionId == query.RegionId.Value);
+        }
+
+        if (query.DifficultyId.HasValue)
+        {
+            trails = trails.Where(t => t.DifficultyId == query.DifficultyId.Value);
+        }
+
+        return trails;
     }
 }

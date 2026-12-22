@@ -22,4 +22,6 @@ public interface ITrailService
     Task<bool> DeleteAsync(int id);
 
     Task<PagedResult<TrailListItemViewModel>> GetPagedAsync(TrailQueryViewModel query);
+
+    Task<TrailMapViewModel> GetMapAsync(TrailQueryViewModel query);
 }
