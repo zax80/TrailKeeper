@@ -35,6 +35,10 @@
         <label asp-for="DurationHours" class="form-label"></label>
         <input asp-for="DurationHours" class="form-control" />
         <span asp-validation-for="DurationHours" class="text-danger"></span>
+        <div class="form-text" id="duration-suggestion" hidden>
+            Estimated: <span data-estimate></span>
+            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-use-estimate>Use it</button>
+        </div>
     </div>
 </div>
 
