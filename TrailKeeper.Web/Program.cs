@@ -6,6 +6,7 @@ using TrailKeeper.Services.Core;
 using TrailKeeper.Services.Core.Contracts;
 using TrailKeeper.Services.Core.Gpx;
 using TrailKeeper.Services.Core.Identity;
+using TrailKeeper.Services.Core.Weather;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +39,12 @@ builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IConditionReportService, ConditionReportService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<IWeatherService, WeatherService>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["OpenMeteo:BaseUrl"] ?? "https://api.open-meteo.com/");
+    client.Timeout = TimeSpan.FromSeconds(5);
+});
 
 // Role changes and blocked accounts take effect within a minute instead of the default 30.
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>

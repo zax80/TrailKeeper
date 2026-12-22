@@ -22,6 +22,10 @@
                 <dt class="col-sm-3">File</dt>
                 <dd class="col-sm-9">@Model.Track.FileName (@Model.Track.PointsCount points)</dd>
             </dl>
+
+            <div id="weather-forecast" data-url="@Url.Action("Forecast", "Weather", new { trailId = Model.TrailId })">
+                <p class="small text-muted mb-0">Loading the forecast…</p>
+            </div>
         }
         else
         {

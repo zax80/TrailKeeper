@@ -1,0 +1,30 @@
+﻿@model TrailKeeper.Web.ViewModels.Weather.WeatherForecastViewModel
+
+<h3 class="h6 mt-3 mb-2">
+    Forecast at the start of the route@(Model.ElevationM.HasValue ? $" ({Model.ElevationM} m)" : "")
+</h3>
+
+<div class="row row-cols-2 row-cols-sm-3 row-cols-lg-5 g-2">
+    @foreach (var day in Model.Days)
+    {
+        <div class="col">
+            <div class="border rounded p-2 h-100 text-center">
+                <div class="small text-muted">@day.Date.ToString("ddd dd.MM")</div>
+                <div class="fs-3" aria-hidden="true">@day.Icon</div>
+                <div class="small">@day.Description</div>
+                <div class="fw-semibold">@day.MaxTemperatureC° / @day.MinTemperatureC°</div>
+                <div class="small text-muted">
+                    @day.PrecipitationMm mm@(day.PrecipitationProbability.HasValue ? $" · {day.PrecipitationProbability}%" : "")
+                </div>
+                <div class="small @(day.IsStrongWind ? "text-danger fw-semibold" : "text-muted")">
+                    Wind @day.MaxWindKmh km/h
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<p class="small text-muted mt-2 mb-0">
+    Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).
+    Mountain weather changes quickly, so check again before you set off.
+</p>
