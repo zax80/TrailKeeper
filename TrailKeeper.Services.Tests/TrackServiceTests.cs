@@ -153,4 +153,29 @@ public class TrackServiceTests
         Assert.False(await service.DeleteAsync(trailId));
         Assert.Empty(context.TrailTracks);
     }
+
+    [Fact]
+    public async Task GetStartPointAsync_ReturnsTheFirstPointWithElevation()
+    {
+        var (context, service, trailId) = await CreateSutAsync();
+        using var db = context;
+        using var stream = GpxSamples.ToStream(GpxSamples.ValidRoute());
+        await service.SaveAsync(trailId, "route.gpx", stream);
+
+        var start = await service.GetStartPointAsync(trailId);
+
+        Assert.NotNull(start);
+        Assert.Equal(42.0, start!.Latitude, 6);
+        Assert.Equal(23.0, start.Longitude, 6);
+        Assert.Equal(1000.0, start.Elevation);
+    }
+
+    [Fact]
+    public async Task GetStartPointAsync_ReturnsNullWhenThereIsNoTrack()
+    {
+        var (context, service, trailId) = await CreateSutAsync();
+        using var db = context;
+
+        Assert.Null(await service.GetStartPointAsync(trailId));
+    }
 }
