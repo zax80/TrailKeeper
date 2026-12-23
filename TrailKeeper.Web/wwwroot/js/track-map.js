@@ -26,16 +26,17 @@
         })
         .then(points => {
             drawRoute(points);
-            if (window.TrailKeeper && window.TrailKeeper.enableRoutePosition) {
-                const totalKm = profileContainer ? Number(profileContainer.dataset.distanceKm) : 0;
-                window.TrailKeeper.enableRoutePosition(map, points, totalKm);
-            }
 
             try {
                 drawProfile(points);
             } catch (error) {
                 console.error(error);
                 showProfileMessage('The elevation profile could not be drawn.');
+            }
+
+            if (window.TrailKeeper && window.TrailKeeper.enableRoutePosition) {
+                const totalKm = profileContainer ? Number(profileContainer.dataset.distanceKm) : 0;
+                window.TrailKeeper.enableRoutePosition(map, points, totalKm);
             }
         })
         .catch(error => {
@@ -96,6 +97,9 @@
         };
 
         let renderedWidth = 0;
+        let chart = null;
+        let positionKm = null;
+
         const render = () => {
             const width = Math.max(profileContainer.clientWidth, 280);
             if (width === renderedWidth) {
@@ -103,11 +107,25 @@
             }
 
             renderedWidth = width;
-            renderProfile(profileContainer, samples, width, hooks);
+            chart = renderProfile(profileContainer, samples, width, hooks);
+            chart.setPosition(positionKm);
         };
 
         render();
         window.addEventListener('resize', render);
+
+        // Lets route-position.js mark the hiker on the profile; kept across redraws on resize.
+        window.TrailKeeper = window.TrailKeeper || {};
+        window.TrailKeeper.profilePosition = {
+            show(distanceKm) {
+                positionKm = distanceKm;
+                chart?.setPosition(positionKm);
+            },
+            hide() {
+                positionKm = null;
+                chart?.setPosition(null);
+            }
+        };
     }
 
     function showProfileMessage(message) {
@@ -212,6 +230,18 @@
             svgElement('path', { class: 'profile-area', d: area }),
             svgElement('path', { class: 'profile-line', d: line }));
 
+        // The hiker's position, drawn below the hover cursor so the cursor stays usable.
+        const position = svgElement('g', { visibility: 'hidden' });
+        const positionLine = svgElement('line', {
+            class: 'profile-position-line',
+            y1: MARGIN.top,
+            y2: MARGIN.top + plotHeight
+        });
+        const positionDot = svgElement('circle', { class: 'profile-position-dot', r: 6 });
+        const positionLabel = svgText('You', { class: 'profile-tooltip', y: MARGIN.top + plotHeight - 6 });
+        position.append(positionLine, positionDot, positionLabel);
+        svg.append(position);
+
         const cursor = svgElement('g', { visibility: 'hidden' });
         const cursorLine = svgElement('line', {
             class: 'profile-cursor',
@@ -258,6 +288,27 @@
         });
 
         container.replaceChildren(svg);
+
+        return {
+            setPosition(distanceKm) {
+                if (distanceKm === null || distanceKm === undefined) {
+                    position.setAttribute('visibility', 'hidden');
+                    return;
+                }
+
+                const sample = nearestSample(samples, Math.min(Math.max(distanceKm, 0), totalDistance));
+                const px = x(sample.distance);
+                const alignRight = px > width / 2;
+
+                positionLine.setAttribute('x1', px);
+                positionLine.setAttribute('x2', px);
+                positionDot.setAttribute('cx', px);
+                positionDot.setAttribute('cy', y(sample.elevation));
+                positionLabel.setAttribute('x', alignRight ? px - 8 : px + 8);
+                positionLabel.setAttribute('text-anchor', alignRight ? 'end' : 'start');
+                position.setAttribute('visibility', 'visible');
+            }
+        };
     }
 
     function nearestSample(samples, distance) {

@@ -56,6 +56,7 @@ window.TrailKeeper.enableRoutePosition = function (map, points, totalKm) {
         marker = accuracyCircle = null;
 
         releaseWakeLock();
+        window.TrailKeeper.profilePosition?.hide();
 
         button.textContent = '📍 Show my position';
         button.classList.replace('btn-primary', 'btn-outline-primary');
@@ -63,7 +64,7 @@ window.TrailKeeper.enableRoutePosition = function (map, points, totalKm) {
     }
 
     function onPosition(position) {
-        const { latitude, longitude, accuracy } = position.coords;
+        const { latitude, longitude, accuracy, altitude } = position.coords;
         const latLng = [latitude, longitude];
 
         if (!marker) {
@@ -84,18 +85,28 @@ window.TrailKeeper.enableRoutePosition = function (map, points, totalKm) {
         const nearest = nearestOnRoute(latitude, longitude);
         lastAlongKm = nearest.alongKm;
 
+        // Phones often report no altitude or one that is tens of metres off, so it is only shown as a hint.
+        const gpsAltitude = typeof altitude === 'number' ? ` (GPS ${Math.round(altitude)} m)` : '';
         const accuracyText = `GPS accuracy ±${Math.round(accuracy)} m`;
 
         if (nearest.distanceM > OFF_ROUTE_METRES) {
-            show(`⚠ You are ${formatMetres(nearest.distanceM)} away from the route. ${accuracyText}.`, true);
+            window.TrailKeeper.profilePosition?.hide();
+            show(`⚠ You are ${formatMetres(nearest.distanceM)} away from the route${gpsAltitude}. ${accuracyText}.`, true);
             return;
         }
 
+        window.TrailKeeper.profilePosition?.show(nearest.alongKm);
+
         const remainingKm = Math.max(route.totalKm - nearest.alongKm, 0);
         const remainingAscent = Math.max(route.totalGain - gainAt(nearest.alongKm), 0);
+        const routeAltitude = elevationAt(nearest.alongKm);
+        const altitudeText = routeAltitude !== null
+            ? ` · altitude ≈ ${Math.round(routeAltitude)} m${gpsAltitude}`
+            : gpsAltitude;
 
         show(`On the route · ${nearest.alongKm.toFixed(1)} km done · ` +
-            `${remainingKm.toFixed(1)} km and ${Math.round(remainingAscent)} m of ascent to the finish · ${accuracyText}.`);
+            `${remainingKm.toFixed(1)} km and ${Math.round(remainingAscent)} m of ascent to the finish` +
+            `${altitudeText} · ${accuracyText}.`);
     }
 
     function onError(error) {
@@ -166,6 +177,29 @@ window.TrailKeeper.enableRoutePosition = function (map, points, totalKm) {
         return route.gain[index - 1] + t * (route.gain[index] - route.gain[index - 1]);
     }
 
+    // Altitude of the route at a distance along it, from the elevations in the GPX file.
+    function elevationAt(alongKm) {
+        const index = route.cumulativeKm.findIndex(km => km >= alongKm);
+        const last = route.elevations.length - 1;
+
+        if (index <= 0) {
+            return index === 0 ? route.elevations[0] : route.elevations[last];
+        }
+
+        const before = route.elevations[index - 1];
+        const after = route.elevations[index];
+
+        if (before === null || after === null) {
+            return before ?? after;
+        }
+
+        const from = route.cumulativeKm[index - 1];
+        const to = route.cumulativeKm[index];
+        const t = to > from ? (alongKm - from) / (to - from) : 0;
+
+        return before + t * (after - before);
+    }
+
     function buildRoute(rawPoints, storedTotalKm) {
         const cumulativeKm = [0];
         for (let i = 1; i < rawPoints.length; i++) {
@@ -179,11 +213,13 @@ window.TrailKeeper.enableRoutePosition = function (map, points, totalKm) {
 
         // Same rule as the server: climbs smaller than the noise threshold don't count.
         const gain = [];
+        const elevations = [];
         let total = 0;
         let reference = null;
 
         for (const point of rawPoints) {
             const elevation = point[2];
+            elevations.push(typeof elevation === 'number' ? elevation : null);
 
             if (typeof elevation === 'number') {
                 if (reference === null) {
@@ -199,7 +235,7 @@ window.TrailKeeper.enableRoutePosition = function (map, points, totalKm) {
             gain.push(total);
         }
 
-        return { points: rawPoints, cumulativeKm: scaled, totalKm: scaled[scaled.length - 1], gain, totalGain: total };
+        return { points: rawPoints, cumulativeKm: scaled, totalKm: scaled[scaled.length - 1], gain, totalGain: total, elevations };
     }
 
     function haversineKm(from, to) {
