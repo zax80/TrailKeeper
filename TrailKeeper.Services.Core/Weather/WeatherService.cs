@@ -9,26 +9,39 @@ using TrailKeeper.Web.ViewModels.Weather;
 
 namespace TrailKeeper.Services.Core.Weather;
 
+/// <summary>
+/// Five-day forecast for the start of a route, from MET Norway's Locationforecast (CC BY 4.0).
+/// </summary>
 public class WeatherService : IWeatherService
 {
     private const int ForecastDays = 5;
     private const double StrongWindKmh = 50;
-    private const string DailyVariables =
-        "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max";
+    private const double WetHourThresholdMm = 0.1;
+    private const int MiddayHour = 12;
 
     private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(1);
     private static readonly TimeSpan FailureCacheDuration = TimeSpan.FromMinutes(5);
 
+    // Days are cut at local midnight, so "Tuesday" means Tuesday for a hiker in Bulgaria.
+    private static readonly TimeZoneInfo LocalZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Sofia");
+
     private readonly HttpClient httpClient;
     private readonly ITrackService trackService;
     private readonly IMemoryCache cache;
+    private readonly TimeProvider timeProvider;
     private readonly ILogger<WeatherService> logger;
 
-    public WeatherService(HttpClient httpClient, ITrackService trackService, IMemoryCache cache, ILogger<WeatherService> logger)
+    public WeatherService(
+        HttpClient httpClient,
+        ITrackService trackService,
+        IMemoryCache cache,
+        TimeProvider timeProvider,
+        ILogger<WeatherService> logger)
     {
         this.httpClient = httpClient;
         this.trackService = trackService;
         this.cache = cache;
+        this.timeProvider = timeProvider;
         this.logger = logger;
     }
 
@@ -40,7 +53,6 @@ public class WeatherService : IWeatherService
             return null;
         }
 
-        // Rounded coordinates: nearby trailheads share one cached forecast.
         string cacheKey = string.Create(CultureInfo.InvariantCulture,
             $"weather:{start.Latitude:F2}:{start.Longitude:F2}:{start.Elevation:F0}");
 
@@ -59,20 +71,22 @@ public class WeatherService : IWeatherService
 
     private async Task<WeatherForecastViewModel?> FetchAsync(TrackPoint start)
     {
+        // MET Norway asks for at most four decimals; more precision only defeats their caching.
         string url = string.Create(CultureInfo.InvariantCulture,
-            $"v1/forecast?latitude={start.Latitude:F4}&longitude={start.Longitude:F4}&daily={DailyVariables}&timezone=auto&forecast_days={ForecastDays}");
+            $"weatherapi/locationforecast/2.0/compact?lat={start.Latitude:F4}&lon={start.Longitude:F4}");
 
         if (start.Elevation.HasValue)
         {
-            // Without it the forecast uses the terrain model's height, which can be far below a mountain hut.
-            url += string.Create(CultureInfo.InvariantCulture, $"&elevation={start.Elevation.Value:F0}");
+            // Without it the temperature is for the terrain model's height, which can be far below a hut.
+            url += string.Create(CultureInfo.InvariantCulture, $"&altitude={Math.Round(start.Elevation.Value):F0}");
         }
 
         try
         {
-            var response = await httpClient.GetFromJsonAsync<OpenMeteoResponse>(url);
+            var response = await httpClient.GetFromJsonAsync<MetForecastResponse>(url);
+            List<MetTimeStep>? steps = response?.Properties?.TimeSeries;
 
-            return response?.Daily == null ? null : Map(response.Daily, start.Elevation);
+            return steps is { Count: > 0 } ? Map(steps, start.Elevation) : null;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or NotSupportedException)
         {
@@ -81,38 +95,18 @@ public class WeatherService : IWeatherService
         }
     }
 
-    private static WeatherForecastViewModel? Map(OpenMeteoDaily daily, double? elevation)
+    private WeatherForecastViewModel? Map(IEnumerable<MetTimeStep> steps, double? elevation)
     {
-        var days = new List<WeatherDayViewModel>();
+        DateOnly today = LocalDate(timeProvider.GetUtcNow());
 
-        for (int i = 0; i < daily.Time.Length; i++)
-        {
-            double? max = At(daily.TemperatureMax, i);
-            double? min = At(daily.TemperatureMin, i);
-
-            if (max == null || min == null ||
-                !DateOnly.TryParseExact(daily.Time[i], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date))
-            {
-                continue;
-            }
-
-            var (description, icon) = WeatherCodes.Describe(At(daily.WeatherCode, i));
-            double wind = At(daily.WindSpeedMax, i) ?? 0;
-            double? probability = At(daily.PrecipitationProbabilityMax, i);
-
-            days.Add(new WeatherDayViewModel
-            {
-                Date = date,
-                Description = description,
-                Icon = icon,
-                MaxTemperatureC = (int)Math.Round(max.Value),
-                MinTemperatureC = (int)Math.Round(min.Value),
-                PrecipitationMm = Math.Round(At(daily.PrecipitationSum, i) ?? 0, 1),
-                PrecipitationProbability = probability.HasValue ? (int)Math.Round(probability.Value) : null,
-                MaxWindKmh = (int)Math.Round(wind),
-                IsStrongWind = wind >= StrongWindKmh
-            });
-        }
+        List<WeatherDayViewModel> days = steps
+            .GroupBy(step => LocalDate(step.Time))
+            .Where(day => day.Key >= today)
+            .OrderBy(day => day.Key)
+            .Select(day => MapDay(day.Key, day.ToList()))
+            .OfType<WeatherDayViewModel>()
+            .Take(ForecastDays)
+            .ToList();
 
         if (days.Count == 0)
         {
@@ -126,9 +120,85 @@ public class WeatherService : IWeatherService
         };
     }
 
-    private static T? At<T>(T?[]? values, int index)
-        where T : struct
+    private static WeatherDayViewModel? MapDay(DateOnly date, IReadOnlyList<MetTimeStep> steps)
     {
-        return values != null && index < values.Length ? values[index] : null;
+        List<double> temperatures = steps
+            .Select(step => step.Data?.Instant?.Details?.AirTemperature)
+            .OfType<double>()
+            .ToList();
+
+        if (temperatures.Count == 0)
+        {
+            return null;
+        }
+
+        double maxWindMs = steps
+            .Select(step => step.Data?.Instant?.Details?.WindSpeed)
+            .OfType<double>()
+            .DefaultIfEmpty(0)
+            .Max();
+
+        double precipitation = 0;
+        int hourlySteps = 0;
+        int wetHours = 0;
+        bool hasSixHourSteps = false;
+
+        foreach (MetTimeStep step in steps)
+        {
+            // Near-term steps are hourly and also carry a 6-hour summary; using only the hourly value avoids counting twice.
+            if (step.Data?.Next1Hours?.Details?.PrecipitationAmount is double hourly)
+            {
+                precipitation += hourly;
+                hourlySteps++;
+
+                if (hourly >= WetHourThresholdMm)
+                {
+                    wetHours++;
+                }
+            }
+            else if (step.Data?.Next6Hours?.Details?.PrecipitationAmount is double sixHours)
+            {
+                precipitation += sixHours;
+                hasSixHourSteps = true;
+            }
+        }
+
+        var (description, icon) = MetSymbols.Describe(SymbolNearMidday(steps));
+        double maxWindKmh = maxWindMs * 3.6;
+
+        return new WeatherDayViewModel
+        {
+            Date = date,
+            Description = description,
+            Icon = icon,
+            MaxTemperatureC = (int)Math.Round(temperatures.Max()),
+            MinTemperatureC = (int)Math.Round(temperatures.Min()),
+            PrecipitationMm = Math.Round(precipitation, 1),
+            PrecipitationHours = hourlySteps > 0 && !hasSixHourSteps ? wetHours : null,
+            ForecastHours = hourlySteps,
+            MaxWindKmh = (int)Math.Round(maxWindKmh),
+            IsStrongWind = maxWindKmh >= StrongWindKmh
+        };
+    }
+
+    private static string? SymbolNearMidday(IEnumerable<MetTimeStep> steps)
+    {
+        return steps
+            .Select(step => new
+            {
+                Hour = TimeZoneInfo.ConvertTime(step.Time, LocalZone).Hour,
+                Symbol = step.Data?.Next6Hours?.Summary?.SymbolCode
+                    ?? step.Data?.Next1Hours?.Summary?.SymbolCode
+                    ?? step.Data?.Next12Hours?.Summary?.SymbolCode
+            })
+            .Where(candidate => candidate.Symbol != null)
+            .OrderBy(candidate => Math.Abs(candidate.Hour - MiddayHour))
+            .Select(candidate => candidate.Symbol)
+            .FirstOrDefault();
+    }
+
+    private static DateOnly LocalDate(DateTimeOffset time)
+    {
+        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time, LocalZone).DateTime);
     }
 }

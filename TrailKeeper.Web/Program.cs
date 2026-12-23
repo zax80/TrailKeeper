@@ -42,8 +42,15 @@ builder.Services.AddScoped<IConditionReportService, ConditionReportService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<IWeatherService, WeatherService>(client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["OpenMeteo:BaseUrl"] ?? "https://api.open-meteo.com/");
+    IConfigurationSection weather = builder.Configuration.GetSection("Weather");
+
+    client.BaseAddress = new Uri(weather["BaseUrl"] ?? "https://api.met.no/");
     client.Timeout = TimeSpan.FromSeconds(5);
+
+    // MET Norway blocks requests that don't identify the application and a way to contact its owner.
+    string userAgent = weather["UserAgent"]
+        ?? throw new InvalidOperationException("Weather:UserAgent must be configured.");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent);
 });
 builder.Services.AddScoped<IHikeService, HikeService>();
 

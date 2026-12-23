@@ -15,7 +15,9 @@ public class WeatherDayViewModel
 
     public double PrecipitationMm { get; set; }
 
-    public int? PrecipitationProbability { get; set; }
+    public int? PrecipitationHours { get; set; }
+
+    public int ForecastHours { get; set; }
 
     public int MaxWindKmh { get; set; }
 
